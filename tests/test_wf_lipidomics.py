@@ -36,6 +36,22 @@ def test_import_lcmsobj_mzml():
     # Instatiate lc-ms data object using parser and pull in ms1 spectra into dataframe (without storing as MassSpectrum objects to save memory)
     myLCMSobj = parser.get_lcms_obj(spectra="none")
     myLCMSobj = parser.get_lcms_obj(spectra="ms1")
+    ms1_scans = myLCMSobj.scan_df.loc[
+        myLCMSobj.scan_df.ms_level == 1, ["scan", "bpc"]
+    ]
+    # Check BPC values are positive
+    assert ms1_scans["bpc"].notna().all()
+    assert (ms1_scans["bpc"] > 0).all()
+    per_scan_max = myLCMSobj._ms_unprocessed[1].groupby("scan")["intensity"].max()
+    reported = ms1_scans.set_index("scan")["bpc"]
+    common = per_scan_max.index.intersection(reported.index)
+    assert len(common) > 0
+    assert np.allclose(
+        reported.loc[common].to_numpy(dtype=float),
+        per_scan_max.loc[common].to_numpy(dtype=float),
+        rtol=1e-5,
+        atol=1.0,
+    )
     myLCMSobj.parameters = LCMSParameters(use_defaults=True)
 
     # Modify parameters to deal with centroid data

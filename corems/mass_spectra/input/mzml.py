@@ -96,6 +96,30 @@ class MZMLSpectraParser(SpectraParserInterface):
         data = pymzml.run.Reader(self.file_location)
         return data
 
+    def _spectrum_base_peak(self, spec):
+        """Base-peak intensity for one mzML spectrum.
+
+        Prefer cvParam MS:1000505. Otherwise use the tallest intensity in the
+        spectrum, or 0 when the spectrum has no peaks.
+
+        Parameters
+        ----------
+        spec : pymzml spectrum
+            Spectrum whose base-peak intensity is needed.
+
+        Returns
+        -------
+        float
+            Base-peak intensity.
+        """
+        reported = spec.get("MS:1000505")
+        if reported is not None:
+            return float(reported)
+        intensities = np.asarray(getattr(spec, "i", []), dtype=float)
+        if intensities.size == 0 or np.all(np.isnan(intensities)):
+            return 0.0
+        return float(np.nanmax(intensities))
+
     def get_scan_df(
         self,
         data=None,
@@ -119,7 +143,7 @@ class MZMLSpectraParser(SpectraParserInterface):
         Returns
         -------
         pandas.DataFrame
-            A pandas DataFrame containing metadata for each scan, including scan number, MS level, polarity, and scan time.
+            A pandas DataFrame containing metadata for each scan, including scan number, MS level, polarity, scan time, TIC, and base-peak intensity (``bpc``).
         """
         if data is None:
             data = self.load()
@@ -137,6 +161,7 @@ class MZMLSpectraParser(SpectraParserInterface):
             "scan_window_upper": np.empty(n_scans, dtype=np.float32),
             "scan_precision": [None] * n_scans,
             "tic": np.empty(n_scans, dtype=np.float32),
+            "bpc": np.empty(n_scans, dtype=np.float64),
             "ms_format": [None] * n_scans,
         }
 
@@ -146,6 +171,7 @@ class MZMLSpectraParser(SpectraParserInterface):
             scan_dict["ms_level"][i] = spec.ms_level
             scan_dict["scan_precision"][i] = spec._measured_precision
             scan_dict["tic"][i] = spec.TIC
+            scan_dict["bpc"][i] = self._spectrum_base_peak(spec)
             if spec.selected_precursors:
                 scan_dict["precursor_mz"][i] = spec.selected_precursors[0].get(
                     "mz", None

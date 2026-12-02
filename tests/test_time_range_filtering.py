@@ -204,6 +204,10 @@ class TestParserSpecificFeatures:
     def test_thermo_lcms_obj_with_time_range(self, thermo_parser):
         """Test loading Thermo LCMS object with time range filtering."""
         all_scan_df = thermo_parser.get_scan_df()
+        assert all_scan_df["bpc"].notna().all()
+        assert (all_scan_df["bpc"] >= 0).all()
+        assert (all_scan_df["bpc"] > 0).any()
+        assert (all_scan_df["bpc"] <= all_scan_df["tic"]).all()
         time_range = (0.5, 1.0)
         
         filtered_lcms = thermo_parser.get_lcms_obj(spectra="ms1", time_range=time_range)
