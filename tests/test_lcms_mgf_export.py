@@ -474,7 +474,12 @@ def assert_sirius_feature_export(text, features_by_id, polarity):
     feat = features_by_id[feature_id]
     sample_polarity = polarity[feature_id] if isinstance(polarity, dict) else polarity
     assert _header(ms1, "CHARGE") == sirius_charge(sample_polarity)
-    assert _peak_lines(ms1) == pytest.approx([(float(feat.mz), float(feat.intensity))])
+    # pytest 9.2 rejects approx() around a list of tuples.
+    peaks = _peak_lines(ms1)
+    assert len(peaks) == 1
+    mz, abundance = peaks[0]
+    assert mz == pytest.approx(float(feat.mz))
+    assert abundance == pytest.approx(float(feat.intensity))
     paired = [
         block for block in ms2_blocks if _header(block, "FEATURE_ID") == feature_id
     ]

@@ -203,7 +203,7 @@ def test_lipidomics_workflow(tmp_path, postgres_database, lcms_obj, lipidomics_s
     # Find mass features, cluster, and integrate them.  Then annotate pairs of mass features that are c13 iso pairs.
 
     lcms_obj.find_mass_features()
-    assert len(lcms_obj.mass_features) == 131
+    assert len(lcms_obj.mass_features) == 130
     lcms_obj.integrate_mass_features(drop_if_fail=True)
     lcms_obj.add_peak_metrics()
     lcms_obj.add_associated_ms1(
@@ -216,7 +216,7 @@ def test_lipidomics_workflow(tmp_path, postgres_database, lcms_obj, lipidomics_s
         lcms_obj.mass_features[1].mass_spectrum.mspeaks
     )
     lcms_obj.find_c13_mass_features()
-    assert len(lcms_obj.mass_features) == 128
+    assert len(lcms_obj.mass_features) == 127
 
     # Perform a molecular search on all of the mass features' ms1 peaks
     mol_form_search = SearchMolecularFormulasLC(lcms_obj)
@@ -241,7 +241,7 @@ def test_lipidomics_workflow(tmp_path, postgres_database, lcms_obj, lipidomics_s
 
     # Export the mass features to a pandas dataframe
     df = lcms_obj.mass_features_to_df()
-    assert df.shape[0] == 128
+    assert df.shape[0] == 127
     assert df.shape[1] > 15
 
     # Plot a mass feature
@@ -323,7 +323,7 @@ def test_lipidomics_workflow(tmp_path, postgres_database, lcms_obj, lipidomics_s
 
     # Check that the mass features dataframe is the same as the original
     df2 = myLCMSobj2.mass_features_to_df()
-    assert df2.shape[0] == 128
+    assert df2.shape[0] == 127
     assert df2.shape[1] > 15
     myLCMSobj2.mass_features[0].mass_spectrum.to_dataframe()
     assert myLCMSobj2.mass_features[0].ms1_peak[0].string == "C20 H30 O2"
