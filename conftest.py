@@ -6,7 +6,7 @@ import pytest
 import os
 import shutil
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from corems.transient.input.brukerSolarix import ReadBrukerSolarix
 from corems.encapsulation.factory.parameters import MSParameters
@@ -14,9 +14,11 @@ from corems.mass_spectra.input.rawFileReader import ImportMassSpectraThermoMSFil
 
 
 LIPIDOMICS_SQLITE_URL = (
-    "https://nmdcdemo.emsl.pnnl.gov/minio/lipidomics/parameter_files/"
-    "202412_lipid_ref.sqlite"
+    "https://github.com/EMSL-Computing/CoreMS/releases/download/"
+    "v4.1.0/202412_lipid_ref.sqlite"
 )
+# Reject redirect pages and truncated downloads. The real library is ~970 MB.
+LIPIDOMICS_SQLITE_MIN_BYTES = 100_000_000
 
 
 def pytest_addoption(parser):
@@ -60,11 +62,30 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(molform_skip)
 
 
+def _is_lipidomics_sqlite(path):
+    """True when ``path`` is a large file with a SQLite header.
+
+    A redirect page saved by a failed download is small and does not start
+    with the SQLite magic, so it is not treated as the lipid library.
+    """
+    candidate = Path(path)
+    if not candidate.is_file() or candidate.stat().st_size < LIPIDOMICS_SQLITE_MIN_BYTES:
+        return False
+    with candidate.open("rb") as handle:
+        return handle.read(15) == b"SQLite format 3"
+
+
 def _download_lipidomics_db(destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with urlopen(LIPIDOMICS_SQLITE_URL, timeout=300) as response:
+    request = Request(LIPIDOMICS_SQLITE_URL, headers={"User-Agent": "corems"})
+    with urlopen(request, timeout=300) as response:
         with open(destination, "wb") as out_file:
             shutil.copyfileobj(response, out_file)
+    if not _is_lipidomics_sqlite(destination):
+        destination.unlink(missing_ok=True)
+        raise RuntimeError(
+            f"Download is not a SQLite database: {LIPIDOMICS_SQLITE_URL}"
+        )
 
 
 @pytest.fixture
@@ -158,7 +179,10 @@ def lipidomics_sqlite_path(pytestconfig):
         else Path.cwd() / "tests/tests_data/lcms/202412_lipid_ref.sqlite"
     )
 
-    if sqlite_path.exists():
+    if sqlite_path.exists() and not _is_lipidomics_sqlite(sqlite_path):
+        sqlite_path.unlink()
+
+    if _is_lipidomics_sqlite(sqlite_path):
         return sqlite_path
 
     if pytestconfig.getoption("--skip-lipidomics-db"):

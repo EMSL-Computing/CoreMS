@@ -27,8 +27,10 @@ jobs:
         include:
           - name: Source tests
             just_recipe: ci-test-source
+            skip_lipidomics_db: "0"
           - name: Notebook tests
             just_recipe: ci-test-notebooks
+            skip_lipidomics_db: "1"
     env:
       DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1'
     steps:
@@ -51,4 +53,4 @@ jobs:
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3  # v4
 
       - name: Run tests
-        run: SKIP_LIPIDOMICS_DB=1 SKIP_MOLECULAR_DB=1 just ${{ matrix.just_recipe }}
+        run: SKIP_LIPIDOMICS_DB=${{ matrix.skip_lipidomics_db }} SKIP_MOLECULAR_DB=1 just ${{ matrix.just_recipe }}

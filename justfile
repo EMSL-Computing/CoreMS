@@ -5,7 +5,7 @@
 # from environment variables so `FOO=bar just recipe` mirrors the old
 # `make recipe FOO=bar` UX.
 
-lipidomics_sqlite_url := env("LIPIDOMICS_SQLITE_URL", "https://nmdcdemo.emsl.pnnl.gov/lipidomics/parameter_files/202412_lipid_ref.sqlite")
+lipidomics_sqlite_url := env("LIPIDOMICS_SQLITE_URL", "https://github.com/EMSL-Computing/CoreMS/releases/download/v4.1.0/202412_lipid_ref.sqlite")
 lipidomics_sqlite_path := env("LIPIDOMICS_SQLITE_PATH", "tests/tests_data/lcms/202412_lipid_ref.sqlite")
 skip_lipidomics_db := env("SKIP_LIPIDOMICS_DB", "0")
 skip_molecular_db := env("SKIP_MOLECULAR_DB", "0")
@@ -31,18 +31,39 @@ default:
 
 [unix]
 download-lipidomics-db:
-    @if [ -f "{{lipidomics_sqlite_path}}" ]; then \
-        echo "LC-MS lipidomics database already exists at {{lipidomics_sqlite_path}}"; \
-    else \
-        echo "Downloading LC-MS lipidomics database"; \
-        mkdir -p "$(dirname "{{lipidomics_sqlite_path}}")"; \
-        curl --retry 3 --retry-delay 5 --connect-timeout 30 --max-time 300 -L -o "{{lipidomics_sqlite_path}}" "{{lipidomics_sqlite_url}}"; \
-        echo "LC-MS lipidomics database downloaded"; \
+    #!/usr/bin/env bash
+    set -euo pipefail
+    path="{{lipidomics_sqlite_path}}"
+    url="{{lipidomics_sqlite_url}}"
+    valid() {
+        [ -f "$path" ] || return 1
+        local size magic
+        size=$(wc -c < "$path" | tr -d ' ')
+        [ "$size" -ge 100000000 ] || return 1
+        magic=$(head -c 15 "$path")
+        [ "$magic" = "SQLite format 3" ]
+    }
+    if valid; then
+        echo "LC-MS lipidomics database already exists at $path"
+        exit 0
     fi
+    if [ -f "$path" ]; then
+        echo "Removing invalid lipidomics database at $path"
+        rm -f "$path"
+    fi
+    echo "Downloading LC-MS lipidomics database"
+    mkdir -p "$(dirname "$path")"
+    curl --retry 3 --retry-delay 5 --connect-timeout 30 --max-time 900 -L -o "$path" "$url"
+    if ! valid; then
+        rm -f "$path"
+        echo "Download is not a SQLite database: $url" >&2
+        exit 1
+    fi
+    echo "LC-MS lipidomics database downloaded"
 
 [windows]
 download-lipidomics-db:
-    @{{python}} -c "from pathlib import Path; from urllib.request import urlretrieve; p = Path(r'{{lipidomics_sqlite_path}}'); p.parent.mkdir(parents=True, exist_ok=True); url = r'{{lipidomics_sqlite_url}}'; print(f'LC-MS lipidomics database already exists at {p}') if p.exists() else (print('Downloading LC-MS lipidomics database'), urlretrieve(url, p), print('LC-MS lipidomics database downloaded'))"
+    @{{python}} -c "from pathlib import Path; from urllib.request import urlretrieve; p = Path(r'{{lipidomics_sqlite_path}}'); url = r'{{lipidomics_sqlite_url}}'; ok = lambda path: path.is_file() and path.stat().st_size >= 100_000_000 and (lambda handle: (handle.read(15) == b'SQLite format 3', handle.close())[0])(path.open('rb')); p.unlink() if p.exists() and not ok(p) else None; print(f'LC-MS lipidomics database already exists at {p}') if ok(p) else (p.parent.mkdir(parents=True, exist_ok=True), print('Downloading LC-MS lipidomics database'), urlretrieve(url, p), ok(p) or (p.unlink(missing_ok=True), (_ for _ in ()).throw(SystemExit(f'Download is not a SQLite database: {url}'))), print('LC-MS lipidomics database downloaded'))"
 
 # ----------------------------------------------------------------------
 # Profiling helpers
