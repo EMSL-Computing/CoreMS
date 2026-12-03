@@ -57,8 +57,10 @@ tests/tests_data/lcms/202412_lipid_ref.sqlite
 - Download URL:
 
 ```text
-https://nmdcdemo.emsl.pnnl.gov/minio/lipidomics/parameter_files/202412_lipid_ref.sqlite
+https://github.com/EMSL-Computing/CoreMS/releases/download/v4.1.0/202412_lipid_ref.sqlite
 ```
+
+That file is an asset on the CoreMS `v4.1.0` GitHub release. A download is kept only when it starts with `SQLite format 3` and is at least 100 MB.
 
 By default, if the file is missing, the test fixture will try to auto-download it.
 
