@@ -66,7 +66,20 @@ stages:
   - rm /tmp/dotnet-install.sh
 
 .install-just: &install-just
-  - curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
+  - |
+    for attempt in 1 2 3 4 5; do
+      if curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+          https://just.systems/install.sh -o /tmp/just-install.sh; then
+        break
+      fi
+      echo "just installer download failed (attempt ${attempt})"
+      if [ "$attempt" -eq 5 ]; then
+        exit 1
+      fi
+      sleep $((attempt * 5))
+    done
+    bash /tmp/just-install.sh --to /usr/local/bin
+    rm -f /tmp/just-install.sh
 
 .test_job_rules: &test_job_rules
   - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
