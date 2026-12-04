@@ -2099,7 +2099,6 @@ class LCMSCollection(LCMSCollectionCalculations):
 
         # If dataframe is empty, add minimal required columns and return
         if len(mf_df) == 0:
-
             mf_df["sample_name"] = []
             mf_df["sample_id"] = []
             mf_df["coll_mf_id"] = []

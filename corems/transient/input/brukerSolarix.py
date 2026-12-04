@@ -278,7 +278,6 @@ class ReadBrukerSolarix(object):
 
         """
 
-
         # directory_location = folder.glob( '**/*apexAcquisition.method')
         directory_location = folder.glob("**/*" + type_file_name)
         result = list(directory_location)
