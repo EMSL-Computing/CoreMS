@@ -2077,6 +2077,49 @@ class PHCalculations:
 
         return data[mask].reset_index(drop=True)
 
+    def _ph_reference_intensity(self, data, ms_level):
+        """Maximum single-ion abundance used to scale peak-picking thresholds.
+
+        Uses ``scan_df.bpc`` for ``ms_level``. When that column is missing,
+        stores each loaded scan's maximum intensity on ``scan_df`` and uses
+        that. A missing reference falls back to the maximum loaded intensity,
+        then 0.
+
+        Parameters
+        ----------
+        data : pd.DataFrame
+            Loaded points with ``scan`` and ``intensity`` columns, before the
+            target-window filter.
+        ms_level : int
+            MS level being picked. Rows with another ``ms_level`` are ignored
+            when that column is present.
+
+        Returns
+        -------
+        float
+            Reference intensity. Relative thresholds are fractions of this value.
+        """
+        scan_df = self.scan_df
+        if "bpc" not in scan_df.columns:
+            per_scan = data.groupby("scan")["intensity"].max()
+            scan_df = scan_df.copy()
+            scan_df["bpc"] = scan_df["scan"].map(per_scan)
+            self.scan_df = scan_df
+
+        level_df = scan_df
+        if "ms_level" in scan_df.columns:
+            level_df = scan_df.loc[scan_df["ms_level"] == ms_level]
+
+        if len(level_df) == 0:
+            reference = np.nan
+        else:
+            reference = level_df["bpc"].max(skipna=True)
+        if pd.isna(reference):
+            reference = data["intensity"].max() if len(data) else np.nan
+        if pd.isna(reference):
+            return 0.0
+        return float(reference)
+
     def find_mass_features_ph(
         self,
         ms_level=1,
@@ -2117,6 +2160,10 @@ class PHCalculations:
 
         Notes
         -----
+        Intensity and persistence thresholds are fractions of the maximum
+        base-peak intensity at ``ms_level`` (``scan_df.bpc``). Targeted search
+        uses those same thresholds, then keeps points inside the target windows.
+
         This function has been adapted from the original implementation in the Deimos package: https://github.com/pnnl/deimos
         """
         # Check that ms_level is a key in self._ms_uprocessed
@@ -2133,36 +2180,31 @@ class PHCalculations:
         # Drop rows with missing intensity values and reset index
         data = data.dropna(subset=["intensity"]).reset_index(drop=True)
 
+        # Scale thresholds from the base-peak maximum before any target window.
+        reference = self._ph_reference_intensity(data, ms_level)
+        threshold = max(
+            self.parameters.lc_ms.ph_inten_min_rel * reference,
+            self.parameters.lc_ms.ph_inten_min_abs,
+        )
+        persistence_threshold = self.parameters.lc_ms.ph_persis_min_rel * reference
+
         # Add scan_time for filtering if in targeted mode
         if targeted_search:
             data = data.merge(
                 self.scan_df[["scan", "scan_time"]], on="scan", how="left"
             )
 
-        # Threshold data (bypass thresholds in targeted mode)
         dims = ["mz", "scan_time"]
+        data_thres = data.loc[data["intensity"] > threshold].reset_index(drop=True)
         if targeted_search:
-            # In targeted mode, bypass intensity and persistence thresholds
-            threshold = 0
-            persistence_threshold = 0
-            # Filter data to only target windows
-            data_thres = self._filter_data_by_targets(data, target_search_dict)
+            data_thres = self._filter_data_by_targets(data_thres, target_search_dict)
             if len(data_thres) == 0:
                 if self.parameters.lc_ms.verbose_processing:
                     print("No data found in target windows")
                 self.mass_features = {}
                 return
         else:
-            threshold = max(
-                self.parameters.lc_ms.ph_inten_min_rel * data.intensity.max(),
-                self.parameters.lc_ms.ph_inten_min_abs,
-            )
-            persistence_threshold = (
-                self.parameters.lc_ms.ph_persis_min_rel * data.intensity.max()
-            )
-            data_thres = (
-                data[data["intensity"] > threshold].reset_index(drop=True).copy()
-            )
+            data_thres = data_thres.copy()
 
         # One m/z grid for the whole run. A separate grid in each scan window
         # moves the apex of the same ion.
@@ -2475,6 +2517,12 @@ class PHCalculations:
         Returns
         -------
         None, but assigns the mass_features attribute to the object.
+
+        Notes
+        -----
+        The intensity threshold is a fraction of the maximum base-peak
+        intensity at ``ms_level`` (``scan_df.bpc``), including in targeted
+        search. Persistence is the point intensity and is not filtered again.
         """
         # Check that ms_level is a key in self._ms_uprocessed
         if ms_level not in self._ms_unprocessed.keys():
@@ -2487,38 +2535,32 @@ class PHCalculations:
         # Work with reference instead of copy
         data = self._ms_unprocessed[ms_level]
 
-        # Merge with scan data first (needed for filtering in targeted mode)
+        # Merge with scan data first (needed for filtering in targeted mode).
+        # The reference is taken before the target window so a weak target is
+        # scaled to the run's base peak, not to itself.
         scan_subset = self.scan_df[["scan", "scan_time"]]
         data_with_time = data.merge(scan_subset, on="scan", how="inner")
+        reference = self._ph_reference_intensity(data_with_time, ms_level)
+        threshold = max(
+            self.parameters.lc_ms.ph_inten_min_rel * reference,
+            self.parameters.lc_ms.ph_inten_min_abs,
+        )
 
-        # Calculate threshold and filter (bypass in targeted mode)
+        valid_mask = data_with_time["intensity"].notna() & (
+            data_with_time["intensity"] > threshold
+        )
+        required_cols = ["mz", "intensity", "scan", "scan_time"]
+        data_thres = data_with_time.loc[valid_mask, required_cols].copy()
         if targeted_search:
-            # In targeted mode, bypass intensity threshold
-            threshold = 0
-            valid_mask = data_with_time["intensity"].notna()
-            required_cols = ["mz", "intensity", "scan", "scan_time"]
-            data_thres = data_with_time.loc[valid_mask, required_cols].copy()
-
-            # Filter to target windows
             data_thres = self._filter_data_by_targets(data_thres, target_search_dict)
-
             if len(data_thres) == 0:
                 if self.parameters.lc_ms.verbose_processing:
                     print("No data found in target windows")
                 self.mass_features = {}
                 return
-        else:
-            # Normal mode with threshold
-            max_intensity = data_with_time["intensity"].max()
-            threshold = max(
-                self.parameters.lc_ms.ph_inten_min_rel * max_intensity,
-                self.parameters.lc_ms.ph_inten_min_abs,
-            )
-            valid_mask = data_with_time["intensity"].notna() & (
-                data_with_time["intensity"] > threshold
-            )
-            required_cols = ["mz", "intensity", "scan", "scan_time"]
-            data_thres = data_with_time.loc[valid_mask, required_cols].copy()
+        elif len(data_thres) == 0:
+            self.mass_features = {}
+            return
 
         data_thres["persistence"] = data_thres["intensity"]
         mf_df = data_thres

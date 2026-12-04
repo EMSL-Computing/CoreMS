@@ -45,6 +45,7 @@ class _ProfileHost(PHCalculations):
         self.scan_df = scan_df
         self.mass_features = {}
         self.kept = None
+        self.persistence_threshold = None
 
     def check_if_grid(self, data):
         return True
@@ -55,7 +56,10 @@ class _ProfileHost(PHCalculations):
     def _find_mass_features_ph_single(self, data_thres, *args, **kwargs):
         self._record(data_thres)
 
-    def _find_mass_features_ph_partition(self, data_thres, *args, **kwargs):
+    def _find_mass_features_ph_partition(
+        self, data_thres, dims, persistence_threshold, *args, **kwargs
+    ):
+        self.persistence_threshold = persistence_threshold
         self._record(data_thres)
 
 
@@ -110,7 +114,7 @@ def test_relative_floor_still_drops_points_above_the_absolute_floor():
     assert centroid.kept == [200.0, 1000.0]
 
 
-def test_targeted_search_ignores_the_absolute_floor():
+def test_targeted_search_applies_the_absolute_floor():
     profile = _ProfileHost(500.0)
     profile.find_mass_features_ph(
         targeted_search=True, target_search_dict=_target_window()
@@ -119,5 +123,59 @@ def test_targeted_search_ignores_the_absolute_floor():
     centroid.find_mass_features_ph_centroid(
         targeted_search=True, target_search_dict=_target_window()
     )
-    assert profile.kept == [50.0, 200.0, 1000.0]
-    assert centroid.kept == [50.0, 200.0, 1000.0]
+    assert profile.kept == [1000.0]
+    assert centroid.kept == [1000.0]
+
+
+def test_bpc_sets_the_relative_threshold():
+    profile = _ProfileHost(0.0)
+    profile.parameters.lc_ms.ph_persis_min_rel = 0.2
+    profile.scan_df["bpc"] = 5_000.0
+    profile.find_mass_features_ph()
+    centroid = _CentroidHost(0.0)
+    centroid.scan_df["bpc"] = 5_000.0
+    centroid.find_mass_features_ph_centroid()
+    assert profile.kept == [1000.0]
+    assert profile.persistence_threshold == 1_000.0
+    assert centroid.kept == [1000.0]
+
+
+def test_targeted_bpc_uses_the_run_maximum():
+    profile = _ProfileHost(0.0)
+    profile._ms_unprocessed[1] = profile._ms_unprocessed[1].iloc[0:1].copy()
+    profile.scan_df["bpc"] = 10_000.0
+    profile.find_mass_features_ph(
+        targeted_search=True, target_search_dict=_target_window()
+    )
+    centroid = _CentroidHost(0.0)
+    centroid._ms_unprocessed[1] = centroid._ms_unprocessed[1].iloc[0:1].copy()
+    centroid.scan_df["bpc"] = 10_000.0
+    centroid.find_mass_features_ph_centroid(
+        targeted_search=True, target_search_dict=_target_window()
+    )
+    assert profile.mass_features == {}
+    assert profile.kept is None
+    assert centroid.mass_features == {}
+    assert centroid.kept is None
+
+
+def test_missing_bpc_is_filled_from_loaded_points():
+    profile = _ProfileHost(0.0)
+    profile.find_mass_features_ph()
+    assert profile.scan_df["bpc"].tolist() == [1000.0]
+
+
+def test_ms2_base_peak_does_not_scale_ms1_thresholds():
+    profile = _ProfileHost(0.0)
+    profile.parameters.lc_ms.ph_persis_min_rel = 0.2
+    profile.scan_df = pd.DataFrame(
+        {
+            "scan": [1, 2],
+            "scan_time": [1.0, 1.2],
+            "ms_level": [1, 2],
+            "bpc": [1_000.0, 100_000.0],
+        }
+    )
+    profile.find_mass_features_ph()
+    assert profile.kept == [200.0, 1000.0]
+    assert profile.persistence_threshold == 200.0
