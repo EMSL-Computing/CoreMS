@@ -148,7 +148,6 @@ class ImportMassListRef:  # Thread
             List of MolecularFormula objects from Bruker reference file
         """
 
-
         list_mf_obj = []
 
         with open(self.ref_file_location) as ref_f:

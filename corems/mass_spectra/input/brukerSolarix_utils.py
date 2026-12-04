@@ -1,7 +1,6 @@
 """Utility functions for Bruker data processing."""
 
 
-
 def get_scan_attributes(scan_attr, imaging_info_attr) -> dict:
     """
     Get the scan attributes from the scan.xml or ImagingInfo.xml file.

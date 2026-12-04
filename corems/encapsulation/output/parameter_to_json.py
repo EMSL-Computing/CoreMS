@@ -164,7 +164,6 @@ def dump_all_settings_toml(filename="SettingsCoreMS.toml", file_path=None):
         "w",
         encoding="utf8",
     ) as outfile:
-
         output = _dumps_toml(data_dict_all)
         outfile.write(output)
 
@@ -191,7 +190,6 @@ def dump_ms_settings_toml(filename="SettingsCoreMS.toml", file_path=None):
         "w",
         encoding="utf8",
     ) as outfile:
-
         # pretty print
         output = _dumps_toml(data_dict)
         outfile.write(output)

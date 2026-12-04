@@ -847,8 +847,8 @@ class LCLipidLibraryInterface(SpectralDatabaseInterface):
     """
 
     DEFAULT_DOWNLOAD_URL = (
-        "https://nmdcdemo.emsl.pnnl.gov/minio/lipidomics/parameter_files/"
-        "202412_lipid_ref.sqlite"
+        "https://github.com/EMSL-Computing/CoreMS/releases/download/"
+        "v4.1.0/202412_lipid_ref.sqlite"
     )
 
     def __init__(self, db_location=None):

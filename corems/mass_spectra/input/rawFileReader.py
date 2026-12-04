@@ -1417,12 +1417,13 @@ class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterfac
         Returns
         -------
         pd.DataFrame
-            DataFrame containing scan information, optionally filtered by time range.
+            DataFrame containing scan information, including TIC and base-peak intensity (``bpc``), optionally filtered by time range.
         """
         # This automatically brings in all the data
         self.chromatogram_settings.scans = (-1, -1)
 
-        # Get scan df info; starting with TIC data
+        # Get scan df info
+        # Get TIC data
         tic_data, _ = self.get_tic(ms_type="all", peak_detection=False, smooth=False)
         tic_data = {
             "scan": tic_data.scans,
@@ -1430,6 +1431,19 @@ class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterfac
             "tic": tic_data.tic,
         }
         scan_df = pd.DataFrame.from_dict(tic_data)
+        # Get BPC data
+        bpc_data, _ = self.get_tic(
+            ms_type="all",
+            peak_detection=False,
+            smooth=False,
+            trace_type="BPC",
+        )
+        if bpc_data is None:
+            scan_df["bpc"] = np.nan
+        else:
+            bpc_frame = pd.DataFrame({"scan": bpc_data.scans, "bpc": bpc_data.bpc})
+            bpc_frame = bpc_frame.drop_duplicates(subset="scan", keep="first")
+            scan_df = scan_df.merge(bpc_frame, on="scan", how="left")
         scan_df["ms_level"] = None
 
         # get scan text

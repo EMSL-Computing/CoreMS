@@ -366,7 +366,6 @@ def _set_dict_data_ms(data_loaded, mass_spec_obj):
         corems MassSpectrum object
     """
 
-
     classes = [
         MolecularFormulaSearchSettings(),
         TransientSetting(),

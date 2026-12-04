@@ -311,22 +311,24 @@ class LiquidChromatographSetting:
         Called within the PHCalculations.find_mass_features_ph() method.
         Default is 1.
     ph_inten_min_rel : float, optional
-        Relative minimum intensity to use for finding mass features for persistent homology.
-        Used only for "persistent homology" peak picking method.
-        Calculated as a fraction of the maximum intensity of the unprocessed profile data (mz, scan).
-        Called within the PH_Calculations.find_mass_features() method.
+        Relative minimum intensity for persistent-homology peak picking.
+        The cutoff is this fraction of the maximum base-peak intensity
+        (``scan_df.bpc``) at the MS level being picked, or ``ph_inten_min_abs``,
+        whichever is larger.
+        Applied to profile and centroid data, including targeted search.
         Default is 0.001.
     ph_persis_min_rel : float, optional
-        Relative minimum persistence for retaining mass features.
-        Used for both "persistent homology" and "centroided_persistent_homology" peak picking methods.
-        Calculated as a fraction of the maximum intensity of the unprocessed profile data (mz, scan).
-        Should be greater to or equal to ph_inten_min_rel.
-        Called within the PH_Calculations.find_mass_features() method.
+        Relative minimum persistence for retaining profile mass features.
+        The cutoff is this fraction of the same base-peak maximum used for
+        ``ph_inten_min_rel``. Should be greater than or equal to ``ph_inten_min_rel``.
+        Applied after persistent homology on profile data, including targeted search.
+        Centroid features use intensity as persistence and are not filtered again.
         Default is 0.001.
     ph_inten_min_abs : float, optional
         Absolute minimum intensity for points that enter persistent homology.
-        Applied with ph_inten_min_rel on profile and centroided data.
-        The relative floor is still a fraction of the unfiltered maximum.
+        Applied with ``ph_inten_min_rel`` on profile and centroid data, including
+        targeted search. The relative floor is a fraction of the maximum
+        base-peak intensity at the MS level being picked.
         0 disables the absolute floor. Default is 0.0.
     mass_feature_cluster_mz_tolerance_rel : float, optional
         Relative m/z tolerance to use for clustering mass features.

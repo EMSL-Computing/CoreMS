@@ -3,9 +3,8 @@ include:
 
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
-      when: never
+    # A push runs one pipeline. Attaching that branch to a merge request does
+    # not start another. Later pushes still run, including while a request is open.
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_COMMIT_TAG'
     - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "pipeline"'
@@ -65,8 +64,13 @@ stages:
   - export PATH="$PATH:/usr/local/dotnet"
   - rm /tmp/dotnet-install.sh
 
+# Pinned release archive. just.systems/install.sh asks api.github.com for the
+# latest tag, and that unauthenticated call returns 403 from the CI runners.
 .install-just: &install-just
-  - curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to /usr/local/bin
+  - curl --proto '=https' --tlsv1.2 -fsSL --retry 5 --retry-all-errors --retry-delay 2 -o /tmp/just.tar.gz https://github.com/casey/just/releases/download/1.59.0/just-1.59.0-x86_64-unknown-linux-musl.tar.gz
+  - tar -xzf /tmp/just.tar.gz -C /usr/local/bin just
+  - chmod 755 /usr/local/bin/just
+  - rm -f /tmp/just.tar.gz
 
 .test_job_rules: &test_job_rules
   - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
