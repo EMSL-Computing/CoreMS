@@ -703,7 +703,8 @@ class LCCalculations:
 
         # Pre-sort raw_data by mz for faster filtering
         raw_data_sorted = raw_data.sort_values(["mz", "scan"]).reset_index(drop=True)
-        raw_data_mz = raw_data_sorted["mz"].to_numpy()
+        # float64 so searchsorted with float64 bounds doesn't upcast the array per call
+        raw_data_mz = raw_data_sorted["mz"].to_numpy().astype(np.float64, copy=False)
         raw_scan = raw_data_sorted["scan"].to_numpy()
         raw_intensity = raw_data_sorted["intensity"].to_numpy()
         scan_ids = scan_df_sub["scan"].to_numpy()
