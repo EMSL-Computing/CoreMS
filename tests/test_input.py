@@ -362,6 +362,20 @@ def test_import_thermo_average():
     assert round(mass_spectrum[0].mz_exp, 0) == 100
 
 
+def test_import_thermo_average_centroid():
+    # Regression (#296): centroid mode raised AttributeError (centroidScan)
+    # and ignored auto_process, returning a spectrum with no peaks.
+    file_location = (
+        Path.cwd()
+        / "tests/tests_data/ftms/srfa_thermo_orbitrap/"
+        / "SRFA_NEG_ESI_ORB.raw"
+    )
+    parser = rawFileReader.ImportMassSpectraThermoMSFileReader(file_location)
+    parser.chromatogram_settings.scans = (1, 1)
+    mass_spectrum = parser.get_average_mass_spectrum(spectrum_mode="centroid")
+    assert len(mass_spectrum) > 0
+
+
 
 def test_import_thermo_parse_metadata():
     file_location = Path.cwd() / "tests/tests_data/lcms/" / "Blanch_Nat_Lip_C_12_AB_M_17_NEG_25Jan18_Brandi-WCSH5801.raw"
