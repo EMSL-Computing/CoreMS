@@ -703,6 +703,20 @@ def test_ms_unprocessed_column_labels_round_trip(tmp_path):
     np.testing.assert_array_equal(ms_raw[1]["mz"].to_numpy(), [300.0, 301.0])
 
 
+def test_lcms_export_creates_missing_parent_folders(tmp_path):
+    # Regression (#296): the .corems folder was created without parents=True.
+    raw_stub = tmp_path / "source.raw"
+    raw_stub.touch()
+    coll = LCMSBase(str(raw_stub), analyzer="ICR", instrument_label="21T")
+    coll.spectra_parser_class = _DummyParser
+    coll.polarity = "negative"
+    coll.add_mass_spectrum(make_profile_ms(scan_number=1))
+
+    out = tmp_path / "missing" / "nested" / "sample"
+    LCMSExport(str(out), coll).to_hdf()
+    assert (out.parent / "sample.corems" / "sample.hdf5").is_file()
+
+
 # ---------------------------------------------------------------------------
 # MassSpectraBase.__iter__
 # ---------------------------------------------------------------------------

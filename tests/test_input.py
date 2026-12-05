@@ -5,6 +5,7 @@ __date__ = "Jul 02, 2019"
 import sys
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from corems.encapsulation.constant import Labels
 from corems.encapsulation.factory.parameters import MSParameters, reset_ms_parameters
@@ -412,3 +413,10 @@ def test_import_thermo_parse_metadata():
     assert parser.iFileHeader is None
     parser.close_file()
 
+
+def test_thermo_get_error_logs_empty():
+    # Regression (#296): a file with no error log entries raised ValueError.
+    no_logs = SimpleNamespace(
+        iRawDataPlus=SimpleNamespace(RunHeaderEx=SimpleNamespace(ErrorLogCount=0))
+    )
+    assert rawFileReader.ThermoBaseClass.get_error_logs(no_logs) == {}
