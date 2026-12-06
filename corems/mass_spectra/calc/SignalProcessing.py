@@ -8,6 +8,21 @@ from numpy import abs
 from numpy import array, polyfit, asarray
 
 
+
+def array_max(values):
+    """Return ``max(values)`` without a Python-level loop over a numpy array.
+
+    Same value as the builtin ``max``: numeric 1-D arrays use ``ndarray.max()``;
+    anything else, and arrays containing NaN (where the builtin's result depends
+    on the NaN positions), fall back to the builtin.
+    """
+    if isinstance(values, np.ndarray) and values.ndim == 1 and values.size:
+        if values.dtype.kind in "iuf":
+            result = values.max()
+            if values.dtype.kind != "f" or not np.isnan(result):
+                return result
+    return max(values)
+
 def peak_detector(tic, max_tic):  # TODO remove max_tic argument?
     """
     Find peaks by detecting minima in the first derivative of the data
@@ -186,7 +201,7 @@ def peak_picking_first_derivative(
             signal[apex_indexes] / max_signal >= signal_threshold
         ]
 
-    signal = signal / max(signal)
+    signal = signal / array_max(signal)
     start_peak = []
     end_peak = []
 

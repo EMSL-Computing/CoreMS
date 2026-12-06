@@ -266,3 +266,41 @@ def test_resolving_power_nan_when_fwhm_truncated():
             assert allclose(intes, original)
     assert _spectrum_edge_warnings(caught) == []
 
+
+
+def test_nominal_mass_indexes_match_peak_scan():
+    """The array version of the nominal-mass index table matches the per-peak scan."""
+    from corems.mass_spectrum.input.numpyArray import ms_from_array_centroid
+
+    # peaks near nominal boundaries, so the +-0.1 overlay windows overlap
+    mz = [200.02, 200.5, 200.95, 201.08, 201.4, 202.15, 203.0, 203.1, 204.999, 205.15]
+    ms = ms_from_array_centroid(
+        mz, [100.0] * len(mz), [1e5] * len(mz), [50.0] * len(mz), "nominal",
+        polarity=-1, auto_process=False,
+    )
+    ms.settings.noise_threshold_method = "absolute_abundance"
+    ms.settings.noise_threshold_absolute_abundance = 0
+    ms.process_mass_spec()
+
+    expected = {}
+    for nominal in set(p.nominal_mz_exp for p in ms.mspeaks):
+        indexes = list(ms.get_nominal_mass_indexes(nominal))
+        expected[nominal] = (indexes[0], indexes[-1]) if indexes else (None, None)
+
+    assert ms._dict_nominal_masses_indexes == expected
+    assert ms.get_nominal_mz_first_last_indexes(201) == (expected[201][0], expected[201][1] + 1)
+
+
+def test_array_max_matches_builtin():
+    """array_max returns what the builtin max returns, NaN cases included."""
+    from corems.mass_spectra.calc.SignalProcessing import array_max
+
+    for values in (
+        array([3.0, 9.5, -1.0]),
+        array([4, 2, 7]),
+        [1.0, 5.0, 2.0],
+        array([1.0, float("nan"), 3.0]),
+        array([float("nan"), 2.0]),
+    ):
+        got, want = array_max(values), max(values)
+        assert (got == want) or (isnan(got) and isnan(want))
