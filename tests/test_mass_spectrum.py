@@ -304,3 +304,24 @@ def test_array_max_matches_builtin():
     ):
         got, want = array_max(values), max(values)
         assert (got == want) or (isnan(got) and isnan(want))
+
+
+def test_peak_bounds_searchsorted_matches_scan():
+    """Peak start/end lookup: the searchsorted shortcut equals the per-apex scan."""
+    import numpy as np
+
+    from corems.mass_spectra.calc.SignalProcessing import _peak_bounds
+
+    rng = np.random.default_rng(0)
+    apex = np.sort(rng.choice(np.arange(5, 5000), 400, replace=False))
+    # sorted starts/ends around each apex, including ties and an apex with no end after
+    start = np.maximum.accumulate(apex - rng.integers(0, 6, apex.size))
+    end = np.maximum.accumulate(apex + rng.integers(0, 6, apex.size))
+    end[-1] = apex[-1] - 1
+    end = np.maximum.accumulate(end)
+    queries = np.concatenate([apex, [0, 2, 6000]])
+
+    fast = _peak_bounds(queries, start, end)
+    scan = _peak_bounds(queries, start, end, force_scan=True)
+    assert fast == scan
+    assert any(not found for found, _, _ in fast)
