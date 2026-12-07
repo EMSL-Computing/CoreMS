@@ -80,7 +80,7 @@ This should be done by a maintainer with write access to the repo ONLY. The foll
    git pull
    just tag
    ```
-   `just tag` creates an annotated tag from `.bumpversion.cfg` and pushes it.
+   `just tag` creates an annotated tag named `v` plus the version in `.bumpversion.cfg` (for example `v4.1.1`) and pushes that tag. The annotation message is the short line `version vX.Y.Z`. Release notes stay in the GitLab release MR and the GitHub release. If the version is not three numbers, or `.bumpversion.cfg` sets a non-empty release stage, `just tag` stops before creating or pushing the tag.
 
 6. **Publish via CI**
    - After the tag is on `master`, CI/CD publishes the package to PyPI. Do not run `just pypi` by hand.
