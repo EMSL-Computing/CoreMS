@@ -723,16 +723,16 @@ class ThermoBaseClass:
 
             return MassSpecProfile(data_dict, d_params, auto_process=auto_process)
 
-        def get_centroid_mass_spec(averageScan, d_params: dict):
-            noise = list(averageScan.centroidScan.Noises)
+        def get_centroid_mass_spec(averageScan, d_params: dict, auto_process: bool):
+            noise = list(averageScan.CentroidScan.Noises)
 
-            baselines = list(averageScan.centroidScan.Baselines)
+            baselines = list(averageScan.CentroidScan.Baselines)
 
-            rp = list(averageScan.centroidScan.Resolutions)
+            rp = list(averageScan.CentroidScan.Resolutions)
 
-            magnitude = list(averageScan.centroidScan.Intensities)
+            magnitude = list(averageScan.CentroidScan.Intensities)
 
-            mz = list(averageScan.centroidScan.Masses)
+            mz = list(averageScan.CentroidScan.Masses)
 
             array_noise_std = (np.array(noise) - np.array(baselines)) / 3
             l_signal_to_noise = np.array(magnitude) / array_noise_std
@@ -748,7 +748,7 @@ class ThermoBaseClass:
                 Labels.s2n: list(l_signal_to_noise),
             }
 
-            mass_spec = MassSpecCentroid(data_dict, d_params, auto_process=False)
+            mass_spec = MassSpecCentroid(data_dict, d_params, auto_process=auto_process)
 
             return mass_spec
 
@@ -783,7 +783,9 @@ class ThermoBaseClass:
 
                 elif spectrum_mode == "centroid":
                     if averageScan.HasCentroidStream:
-                        mass_spec = get_centroid_mass_spec(averageScan, d_params)
+                        mass_spec = get_centroid_mass_spec(
+                            averageScan, d_params, auto_process
+                        )
 
                         return mass_spec
 
@@ -815,7 +817,9 @@ class ThermoBaseClass:
 
                 elif spectrum_mode == "centroid":
                     if averageScan.HasCentroidStream:
-                        mass_spec = get_centroid_mass_spec(averageScan, d_params)
+                        mass_spec = get_centroid_mass_spec(
+                            averageScan, d_params, auto_process
+                        )
 
                         return mass_spec
 
