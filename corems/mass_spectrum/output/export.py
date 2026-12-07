@@ -781,6 +781,38 @@ class HighResMassSpecExport(Thread):
 
         return all_lines
 
+    @staticmethod
+    def _drop_duplicate_rows(dict_data_list):
+        """Return the rows without exact duplicates, keeping first occurrences in order.
+
+        Same result as ``[res.append(x) for x in rows if x not in res]``, but linear
+        instead of quadratic in the number of rows: each row is keyed by its items
+        sorted by column name (dict equality ignores key order). Rows that cannot be
+        hashed fall back to the list scan.
+
+        Parameters
+        ----------
+        dict_data_list : list of dict
+            Rows as built by ``get_list_dict_data``.
+
+        Returns
+        -------
+        list of dict
+        """
+        res = []
+        seen = set()
+        for row in dict_data_list:
+            try:
+                key = tuple(sorted(row.items(), key=lambda kv: kv[0]))
+                if key in seen:
+                    continue
+                seen.add(key)
+            except TypeError:  # unhashable value: keep the original comparison
+                if row in res:
+                    continue
+            res.append(row)
+        return res
+
     def get_list_dict_data(
         self,
         mass_spectrum,
@@ -1016,7 +1048,4 @@ class HighResMassSpecExport(Thread):
                         add_no_match_dict_data(index, ms_peak)
 
         # remove duplicated add_match data possibly introduced on the output_score_filter step
-        res = []
-        [res.append(x) for x in dict_data_list if x not in res]
-
-        return res
+        return self._drop_duplicate_rows(dict_data_list)
