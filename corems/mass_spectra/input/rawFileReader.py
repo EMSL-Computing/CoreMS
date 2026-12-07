@@ -1103,20 +1103,12 @@ class ThermoBaseClass:
 
         Returns:
         --------
-        Dict[float, str]
-            A dictionary containing the error log information with the retention time as the key
-
-        Raises:
-        -------
-        ValueError
-            If no error logs are found in the raw file
+        Dict[int, dict]
+            Error log entries keyed by index, each ``{"rt": float, "message": str}``.
+            Empty if the raw file has no error log entries.
         """
 
         error_log_count = self.iRawDataPlus.RunHeaderEx.ErrorLogCount
-        if error_log_count == 0:
-            raise ValueError("No error logs found in the raw data file")
-            return None
-
         error_logs = {}
 
         for i in range(error_log_count):

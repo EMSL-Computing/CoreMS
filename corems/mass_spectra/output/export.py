@@ -826,7 +826,7 @@ class HighResMassSpectraExport(HighResMassSpecExport):
         )
 
         self.dir_loc = Path(out_file_path + ".corems")
-        self.dir_loc.mkdir(exist_ok=True)
+        self.dir_loc.mkdir(parents=True, exist_ok=True)
         # Place the output file in the directory
         self.output_file = self.dir_loc / Path(out_file_path).name
         self._output_type = output_type  # 'excel', 'csv', 'pandas', 'parquet' or 'hdf5'
@@ -1352,7 +1352,7 @@ class LCMSExport(HighResMassSpectraExport):
         Raw profile arrays and nested HDF5-only blobs are not reproduced in full;
         use ``to_hdf`` for a complete self-contained archive.
         """
-        self.dir_loc.mkdir(exist_ok=True)
+        self.dir_loc.mkdir(parents=True, exist_ok=True)
 
         # Scan metadata (same source as the HDF5 scan_info group)
         scan_df = self.mass_spectra.scan_df
