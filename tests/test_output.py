@@ -2,10 +2,7 @@ import os
 
 import pandas as pd
 
-from corems.mass_spectrum.output.export import (
-    HighResMassSpecExport,
-    drop_duplicate_rows,
-)
+from corems.mass_spectrum.output.export import HighResMassSpecExport
 
 
 def test_export_mass_spectrum(mass_spectrum_ftms):
@@ -97,7 +94,7 @@ def test_drop_duplicate_rows_matches_list_scan():
     expected = []
     [expected.append(x) for x in rows if x not in expected]
 
-    result = drop_duplicate_rows(rows)
+    result = HighResMassSpecExport._drop_duplicate_rows(rows)
 
     assert len(result) == len(expected) == 4
     assert all(a is b for a, b in zip(result, expected))
