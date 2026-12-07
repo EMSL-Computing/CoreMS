@@ -526,7 +526,7 @@ class PeakPicking:
         max_prominence = self.mspeaks_settings.peak_max_prominence_percent
         min_peak_datapoints = self.mspeaks_settings.min_peak_datapoints
         peak_derivative_threshold = self.mspeaks_settings.peak_derivative_threshold
-        max_abun = sp.array_max(abund)
+        max_abun = sp._array_max(abund)
         peak_height_diff = lambda hi, li: ((abund[hi] - abund[li]) / max_abun) * 100
 
         domain = mass

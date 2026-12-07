@@ -292,8 +292,8 @@ def test_nominal_mass_indexes_match_peak_scan():
 
 
 def test_array_max_matches_builtin():
-    """array_max returns what the builtin max returns, NaN cases included."""
-    from corems.mass_spectra.calc.SignalProcessing import array_max
+    """_array_max returns what the builtin max returns, NaN cases included."""
+    from corems.mass_spectra.calc.SignalProcessing import _array_max
 
     for values in (
         array([3.0, 9.5, -1.0]),
@@ -302,7 +302,7 @@ def test_array_max_matches_builtin():
         array([1.0, float("nan"), 3.0]),
         array([float("nan"), 2.0]),
     ):
-        got, want = array_max(values), max(values)
+        got, want = _array_max(values), max(values)
         assert (got == want) or (isnan(got) and isnan(want))
 
 

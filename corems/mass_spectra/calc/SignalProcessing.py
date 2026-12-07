@@ -8,8 +8,7 @@ from numpy import abs
 from numpy import array, polyfit, asarray
 
 
-
-def array_max(values):
+def _array_max(values):
     """Return ``max(values)`` without a Python-level loop over a numpy array.
 
     Same value as the builtin ``max``: numeric 1-D arrays use ``ndarray.max()``;
@@ -22,6 +21,7 @@ def array_max(values):
             if values.dtype.kind != "f" or not np.isnan(result):
                 return result
     return max(values)
+
 
 def peak_detector(tic, max_tic):  # TODO remove max_tic argument?
     """
@@ -77,7 +77,6 @@ def find_nearest_scan(data, nodes):
     return nodes[scan_index]
 
 
-
 def _peak_bounds(apex_indexes, start_peak, end_peak, force_scan=False):
     """For each apex: (found, nearest start at or before it, nearest end at or after it).
 
@@ -118,6 +117,7 @@ def _peak_bounds(apex_indexes, start_peak, end_peak, force_scan=False):
         else:
             out.append((False, None, None))
     return out
+
 
 def check_corrected_abundance(
     closest_left,
@@ -243,7 +243,7 @@ def peak_picking_first_derivative(
             signal[apex_indexes] / max_signal >= signal_threshold
         ]
 
-    signal = signal / array_max(signal)
+    signal = signal / _array_max(signal)
     start_peak = []
     end_peak = []
 
