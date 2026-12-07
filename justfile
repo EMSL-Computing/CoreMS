@@ -106,13 +106,30 @@ pypi:
     @twine upload dist/*
 
 # ----------------------------------------------------------------------
-# Git tag from .bumpversion.cfg
+# Annotated git tag from .bumpversion.cfg.
+# The name is v plus current_version (v4.1.1). An empty release stage is
+# omitted. Anything that is not exactly vX.Y.Z stops before git tag or push,
+# because publish-pypi runs only for that shape of tag. The annotation is
+# the short line "version vX.Y.Z"; release notes stay in the GitLab MR.
 # ----------------------------------------------------------------------
 
 tag:
-    @git tag -a {{version}}.{{stage}} -m "version {{version}}.{{stage}}"
-    @git push origin {{version}}.{{stage}}
-    @echo "tagged {{version}}.{{stage}} and pushed"
+    #!/bin/sh
+    set -eu
+    version="{{version}}"
+    stage="{{stage}}"
+    if [ -n "$stage" ]; then
+        name="v${version}.${stage}"
+    else
+        name="v${version}"
+    fi
+    if ! printf '%s\n' "$name" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "refusing to tag '${name}': tag names must be exactly vX.Y.Z so the PyPI job can publish them. An empty release stage is omitted; a non-empty stage is not pushed." >&2
+        exit 1
+    fi
+    git tag -a "$name" -m "version ${name}"
+    git push origin "$name"
+    echo "tagged ${name} and pushed"
 
 # ----------------------------------------------------------------------
 # Docker image
