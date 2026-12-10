@@ -6,7 +6,8 @@ import re
 import warnings
 
 import IsoSpecPy
-from numpy import array, exp, isnan, nextafter, power
+from numpy import absolute, array, exp, isnan, nextafter, power
+from numpy import sum as np_sum
 
 # this is to handle both versions of IsoSpecPy, 2.0.2 and 2.2.2
 # TODO in a future release remove support for legacy isospecpy
@@ -19,7 +20,6 @@ from corems.encapsulation.constant import (
     Labels,
 )
 from corems.encapsulation.factory.parameters import MSParameters
-from corems.molecular_id.calc.SpectralSimilarity import SpectralSimilarity
 
 isospec_version = IsoSpecPy.__version__
 if version.parse(isospec_version) > version.parse("2.0.2"):
@@ -473,29 +473,25 @@ class MolecularFormulaCalc:
             # has isotopologues based on current dinamic range
 
         if expected_isotopologues:
-            dict_mz_abund_ref = {"mz": [mono_mz], "abundance": [mono_abundance]}
-
-            # get reference data
-            for mf in expected_isotopologues:
-                dict_mz_abund_ref["abundance"].append(mf.abundance_calc)
-                dict_mz_abund_ref["mz"].append(mf.mz_calc)
-
+            # Theoretical (reference) and observed (experimental) abundances
+            # keyed by theoretical m/z. Plain dicts keep the last value for
+            # a duplicate m/z key, as the former SpectralSimilarity path did.
+            dict_mz_abund_ref = {mono_mz: mono_abundance}
             dict_mz_abund_exp = {mono_mz: mono_abundance}
 
-            # get experimental data
             for mf in expected_isotopologues:
+                dict_mz_abund_ref[mf.mz_calc] = mf.abundance_calc
                 # molecular formula has been assigned to a peak
                 if mf._mspeak_parent:
                     # stores mspeak abundance
                     dict_mz_abund_exp[mf.mz_calc] = mf._mspeak_parent.abundance
-
                 else:
-                    # fill missing mz with abundance 0 and mz error score of 0
+                    # unobserved isotopologue: smallest positive abundance
                     dict_mz_abund_exp[mf.mz_calc] = nextafter(0, 1)
 
-            distance = SpectralSimilarity(
+            distance = self._isotopologue_manhattan_distance(
                 dict_mz_abund_exp, dict_mz_abund_ref
-            ).manhattan_distance()
+            )
             correlation = 1 - self.normalize_distance(distance, [0, 2])
             # correlation = dwt_correlation(dict_mz_abund_exp, dict_mz_abund_ref)
             # correlation = cosine_correlation(dict_mz_abund_exp, dict_mz_abund_ref)
@@ -508,6 +504,52 @@ class MolecularFormulaCalc:
             correlation = 0.0
 
         return correlation
+
+    @staticmethod
+    def _isotopologue_manhattan_distance(dict_mz_abund_exp, dict_mz_abund_ref):
+        """Sum-normalized Manhattan distance between two m/z-keyed envelopes.
+
+        Lightweight equivalent of
+        ``SpectralSimilarity(exp, {"mz": ..., "abundance": ...}).manhattan_distance()``
+        for the short isotopologue envelopes scored per candidate formula,
+        without building a pandas DataFrame per call.
+
+        Vectors are aligned on the union of m/z keys (experimental keys
+        first, in insertion order), missing or NaN abundances are filled
+        with 1e-10, each vector is divided by its own builtin ``sum`` and
+        the absolute differences are summed with ``numpy.sum``. This
+        follows the order of operations of the shared implementation so
+        scores agree to floating-point rounding.
+
+        Parameters
+        ----------
+        dict_mz_abund_exp : dict
+            Observed abundance keyed by theoretical m/z.
+        dict_mz_abund_ref : dict
+            Theoretical abundance keyed by theoretical m/z.
+
+        Returns
+        -------
+        float
+            Distance in [0, 2] for non-degenerate envelopes; NaN or inf
+            when a vector sums to zero (handled by the caller).
+        """
+        mz_keys = list(dict_mz_abund_exp)
+        mz_keys.extend(mz for mz in dict_mz_abund_ref if mz not in dict_mz_abund_exp)
+
+        exp_abun = array(
+            [dict_mz_abund_exp.get(mz) for mz in mz_keys], dtype=float
+        )
+        ref_abun = array(
+            [dict_mz_abund_ref.get(mz) for mz in mz_keys], dtype=float
+        )
+        exp_abun[isnan(exp_abun)] = 1e-10
+        ref_abun[isnan(ref_abun)] = 1e-10
+
+        exp_norm = exp_abun / sum(exp_abun)
+        ref_norm = ref_abun / sum(ref_abun)
+
+        return np_sum(absolute(exp_norm - ref_norm))
 
     def normalize_distance(self, dist, dist_range):
         """
