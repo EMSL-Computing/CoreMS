@@ -37,15 +37,6 @@ class FindOxygenPeaks(Thread):
     lookupTableSettings:  MolecularLookupTableSettings class
         This is where we store MolecularLookupTableSettings class obj
 
-    Methods
-    ----------
-    * run().
-            will be called when the instantiated class method start is called
-    * get_list_found_peaks().
-            returns a list of MSpeaks classes cotaining all the MolecularFormula candidates inside the MSPeak
-            for more details of the structure see MSPeak class and MolecularFormula class
-    * set_mass_spec_indexes_by_found_peaks().
-            set the mass spectrum to interate over only the selected indexes
     """
 
     def __init__(
@@ -139,7 +130,7 @@ class FindOxygenPeaks(Thread):
             Mass spectrum object
 
         Returns
-        ----------
+        -------
         MolecularFormula class obj
             most abundant MolecularFormula with the lowest mass error
         """
@@ -198,7 +189,7 @@ class FindOxygenPeaks(Thread):
             Molecular search settings object
 
         Returns
-        ----------
+        -------
         MolecularFormula class obj
             most abundant MolecularFormula with the lowest mass error
 
@@ -240,7 +231,7 @@ class FindOxygenPeaks(Thread):
             delta m/z to look for peaks
 
         Returns
-        ----------
+        -------
         list
             list of MSpeak class objects
         """
@@ -310,7 +301,7 @@ class FindOxygenPeaks(Thread):
         """Get the list of found peaks
 
         Returns
-        ----------
+        -------
         list
             list of MSpeak class objects
         """
@@ -320,7 +311,7 @@ class FindOxygenPeaks(Thread):
         """Set the mass spectrum to interate over only the selected indexes.
 
         Notes
-        ----------
+        -----
         Warning!!!!
         set the mass spectrum to interate over only the selected indexes
         don not forget to call mass_spectrum_obj.reset_indexes after the job is done

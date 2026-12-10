@@ -58,13 +58,13 @@ from ThermoFisher.CommonCore.Data.FilterEnums import MSOrderType
 class ThermoBaseClass:
     """Class for parsing Thermo Raw files and extracting information from them.
 
-    Parameters:
-    -----------
+    Parameters
+    ----------
     file_location : str or pathlib.Path or s3path.S3Path
         Thermo Raw file path or S3 path.
 
-    Attributes:
-    -----------
+    Attributes
+    ----------
     file_path : str or pathlib.Path or s3path.S3Path
         The file path of the Thermo Raw file.
     parameters : LCMSParameters
@@ -78,38 +78,16 @@ class ThermoBaseClass:
     end_scan : int
         The ending scan number for the Thermo Raw file.
 
-    Methods:
-    --------
-    * set_msordertype(scanFilter, mstype: str = 'ms1') -> scanFilter
-        Convert the user-passed MS Type string to a Thermo MSOrderType object.
-    * get_instrument_info() -> dict
-        Get the instrument information from the Thermo Raw file.
-    * get_creation_time() -> datetime.datetime
-        Extract the creation date stamp from the .RAW file and return it as a formatted datetime object.
-    * remove_temp_file()
-        Remove the temporary file if the path is from S3Path.
-    * get_polarity_mode(scan_number: int) -> int
-        Get the polarity mode for the given scan number.
-    * get_filter_for_scan_num(scan_number: int) -> List[str]
-        Get the filter for the given scan number.
-    * check_full_scan(scan_number: int) -> bool
-        Check if the given scan number is a full scan.
-    * get_all_filters() -> Tuple[Dict[int, str], List[str]]
-        Get all scan filters for the Thermo Raw file.
-    * get_scan_header(scan: int) -> Dict[str, Any]
-        Get the full dictionary of scan header metadata for the given scan number.
-    * get_rt_time_from_trace(trace) -> Tuple[List[float], List[float], List[int]]
-        Get the retention time, intensity, and scan number from the given trace.
-    * get_eics(target_mzs: List[float], tic_data: Dict[str, Any], ms_type: str = 'MS !d',
-             peak_detection: bool = True, smooth: bool = True, plot: bool = False,
-             ax: Optional[matplotlib.axes.Axes] = None, legend: bool = False) -> Tuple[Dict[float, EIC_Data], matplotlib.axes.Axes]
-        Get the extracted ion chromatograms (EICs) for the target m/z values.
-
     """
 
     def __init__(self, file_location):
-        """file_location: srt pathlib.Path or s3path.S3Path
-        Thermo Raw file path
+        """Open a Thermo RAW file.
+
+        Parameters
+        ----------
+        file_location : str or pathlib.Path or s3path.S3Path
+            Thermo RAW file path or S3 path. A string is read as a local
+            path. An S3 path is copied to a temporary local file.
         """
         # Thread.__init__(self)
         if isinstance(file_location, str):
@@ -212,8 +190,8 @@ class ThermoBaseClass:
         Function to convert user passed string MS Type to Thermo MSOrderType object
         Limited to MS1 through MS10.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         scanFilter : Thermo.ScanFilter
             The scan filter object.
         mstype : str, optional
@@ -244,8 +222,8 @@ class ThermoBaseClass:
         """
         Get the instrument information from the Thermo Raw file.
 
-        Returns:
-        --------
+        Returns
+        -------
         dict
             A dictionary with the keys 'model', and 'serial_number'.
         """
@@ -301,13 +279,13 @@ class ThermoBaseClass:
         """
         Get the polarity mode for the given scan number.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         scan_number : int
             The scan number.
 
-        Raises:
-        -------
+        Raises
+        ------
         Exception
             If the polarity mode is unknown.
 
@@ -330,8 +308,8 @@ class ThermoBaseClass:
         controller. This function is only supported for MS device controllers.
         e.g.  ['FTMS', '-', 'p', 'NSI', 'Full', 'ms', '[200.00-1000.00]']
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         scan_number : int
             The scan number.
 
@@ -344,13 +322,13 @@ class ThermoBaseClass:
         """
         Get the MS order for the given scan number.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         scan_number : int
             The scan number
 
-        Returns:
-        --------
+        Returns
+        -------
         int
             The MS order type (1 for MS, 2 for MS2, etc.)
         """
@@ -375,6 +353,7 @@ class ThermoBaseClass:
             raise Exception("MS Order Type not found")
 
     def check_full_scan(self, scan_number: int) -> bool:
+        """Check if the given scan number is a full scan."""
         # scan_filter.ScanMode 0 = FULL
         scan_filter = self.iRawDataPlus.GetFilterForScanNumber(scan_number)
 
@@ -402,8 +381,8 @@ class ThermoBaseClass:
         """
         Get full dictionary of scan header meta data, i.e. AGC status, ion injection time, etc.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         scan : int
             The scan number.
 
@@ -887,13 +866,13 @@ class ThermoBaseClass:
 
         This has been tested on data from an Orbitrap ID-X with embedded MS and LC methods, but other instrument types may fail.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         parse_strings: bool
             If True, will attempt to parse the instrument methods into a dictionary. If False, will return the raw string.
 
-        Returns:
-        --------
+        Returns
+        -------
         List[Dict[str, Any]] or List
             A list of dictionaries containing the instrument methods, or a list of strings if parsing fails.
         """
@@ -1000,13 +979,13 @@ class ThermoBaseClass:
         It attempts to parse out section headers and sub-sections, but may not work for all instrument types.
         It will also not return Labels (keys) where the value is blank
 
-        Returns:
-        --------
+        Returns
+        -------
         Dict[str, Any]
             A dictionary containing the tune method information
 
-        Raises:
-        -------
+        Raises
+        ------
         ValueError
             If no tune methods are found in the raw file
 
@@ -1053,19 +1032,19 @@ class ThermoBaseClass:
         It attempts to parse out section headers and sub-sections, but may not work for all instrument types.
         It will also not return Labels (keys) where the value is blank
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         retention_time: float
             The retention time in minutes to extract the status log data from.
             Will use the closest retention time found. Default 0.
 
-        Returns:
-        --------
+        Returns
+        -------
         Dict[str, Any]
             A dictionary containing the status log information
 
-        Raises:
-        -------
+        Raises
+        ------
         ValueError
             If no status logs are found in the raw file
 
@@ -1105,8 +1084,8 @@ class ThermoBaseClass:
         """
         This code will extract the error logs from the raw file
 
-        Returns:
-        --------
+        Returns
+        -------
         Dict[int, dict]
             Error log entries keyed by index, each ``{"rt": float, "message": str}``.
             Empty if the raw file has no error log entries.
@@ -1127,8 +1106,8 @@ class ThermoBaseClass:
         """
         This code will extract the sample information from the raw file
 
-        Returns:
-        --------
+        Returns
+        -------
         Dict[str, Any]
             A dictionary containing the sample information
             Note that UserText field may not be handled properly and may need further processing
@@ -1162,8 +1141,8 @@ class ThermoBaseClass:
         """
         This code will extract the instrument data from the raw file
 
-        Returns:
-        --------
+        Returns
+        -------
         Dict[str, Any]
             A dictionary containing the instrument data
         """
@@ -1235,16 +1214,27 @@ class ThermoBaseClass:
         auto_process: bool = True,
         ppm_tolerance: float = 5.0,
     ) -> MassSpecProfile:
-        """
-        Averages selected scans mass spectra using Thermo's AverageScans method
-        scans_list: list[int]
-        auto_process: bool
-            If true performs peak picking, and noise threshold calculation after creation of mass spectrum object
-        Returns:
-            MassSpecProfile
+        """Average selected scans with Thermo's AverageScans method.
 
-         .. deprecated:: 2.0
-        This function will be removed in CoreMS 2.0. Please use `get_average_mass_spectrum()` instead for similar functionality.
+        Parameters
+        ----------
+        scans_list : list of int
+            Scan numbers to average.
+        auto_process : bool
+            When true, peak picking and the noise threshold run after the
+            spectrum is created.
+        ppm_tolerance : float
+            Mass tolerance in ppm used while averaging scans.
+
+        Returns
+        -------
+        MassSpecProfile
+            Averaged profile spectrum.
+
+        Notes
+        -----
+        Deprecated. This function will be removed in CoreMS 2.0.
+        Use ``get_average_mass_spectrum`` instead.
         """
 
         warnings.warn(
@@ -1287,7 +1277,7 @@ class ThermoBaseClass:
 
 
 class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterface):
-    """A class for parsing Thermo RAW mass spectrometry data files and instatiating MassSpectraBase or LCMSBase objects
+    """A class for parsing Thermo RAW mass spectrometry data files and instantiating MassSpectraBase or LCMSBase objects
 
     Parameters
     ----------
@@ -1310,19 +1300,6 @@ class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterfac
         The name of the instrument used to acquire the data.
     sample_name : str
         The name of the sample being analyzed.
-
-    Methods
-    -------
-    * run(spectra=True).
-        Parses the RAW file and returns a dictionary of mass spectra dataframes and a scan metadata dataframe.
-    * get_mass_spectrum_from_scan(scan_number, polarity, auto_process=True)
-        Parses the RAW file and returns a MassSpecBase object from a single scan.
-    * get_mass_spectra_obj().
-        Parses the RAW file and instantiates a MassSpectraBase object.
-    * get_lcms_obj().
-        Parses the RAW file and instantiates an LCMSBase object.
-    * get_icr_transient_times().
-        Return a list for transient time targets for all scans, or selected scans range
 
     Inherits from ThermoBaseClass and SpectraParserInterface
     """
@@ -1875,7 +1852,7 @@ class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterfac
         """Return a list for transient time targets for all scans, or selected scans range
 
         Notes
-        --------
+        -----
         Resolving Power and Transient time targets based on 7T FT-ICR MS system
         """
 

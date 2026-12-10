@@ -86,7 +86,7 @@ class MassSpectraBase:
     """Base class for mass spectra objects.
 
     Parameters
-    -----------
+    ----------
     file_location : str or Path
         The location of the file containing the mass spectra data.
     analyzer : str, optional
@@ -99,7 +99,7 @@ class MassSpectraBase:
         The spectra parser object used to create the mass spectra object. Defaults to None.
 
     Attributes
-    -----------
+    ----------
     spectra_parser_class : class
         The class of the spectra parser used to create the mass spectra object.
     file_location : str or Path
@@ -120,12 +120,6 @@ class MassSpectraBase:
         A dictionary of unprocssed mass spectra data, as an (optional) intermediate data product for peak picking.
         Key is ms_level, and value is dataframe with columns for scan number, m/z, and intensity. Default is None.
 
-    Methods
-    --------
-    * add_mass_spectra(scan_list, spectrum_mode: str = 'profile', use_parser = True, auto_process=True).
-        Add mass spectra (or singlel mass spectrum) to _ms slot, from a list of scans
-    * get_time_of_scan_id(scan).
-        Returns the scan time for the specified scan number.
     """
 
     def __init__(
@@ -285,7 +279,7 @@ class MassSpectraBase:
         """Adds a mass spectrum to the dataset.
 
         Parameters
-        -----------
+        ----------
         mass_spec : MassSpectrum
             The corems MassSpectrum object to be added to the dataset.
 
@@ -317,7 +311,7 @@ class MassSpectraBase:
 
 
         Parameters
-        -----------
+        ----------
         scan_list : list of ints
             List of scans to use to populate _ms slot
         spectrum_mode : str or None
@@ -474,12 +468,12 @@ class MassSpectraBase:
         """Returns the scan time for the specified scan number.
 
         Parameters
-        -----------
+        ----------
         scan : int
             The scan number of the desired scan time.
 
         Returns
-        --------
+        -------
         float
             The scan time for the specified scan number (in minutes).
 
@@ -515,7 +509,7 @@ class MassSpectraBase:
         Sets the scan data for the dataset.
 
         Parameters
-        -----------
+        ----------
         df : pandas.DataFrame
             A pandas DataFrame containing the scan data with columns for scan number, scan time, ms level,
             precursor m/z, scan text, and scan window (lower and upper).
@@ -529,7 +523,7 @@ class MassSpectraBase:
         """Returns an iterator over the mass spectra in the dataset.
 
         Returns
-        --------
+        -------
         iterator
             An iterator over the mass spectra in the dataset.
         """
@@ -542,7 +536,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
     This class is not intended to be instantiated directly, but rather to be instantiated by an appropriate mass spectra parser using the get_lcms_obj() method.
 
     Parameters
-    -----------
+    ----------
     file_location : str or Path
         The location of the file containing the mass spectra data.
     analyzer : str, optional
@@ -555,7 +549,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         The spectra parser object used to create the mass spectra object. Defaults to None.
 
     Attributes
-    -----------
+    ----------
     polarity : str
         The polarity of the ionization mode used for the dataset.
     _parameters : LCMSParameters
@@ -583,31 +577,6 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         A dictionary containing spectral search results for the dataset.
         Key is scan number : precursor mz. Initialized as an empty dictionary.
 
-    Methods
-    --------
-    * get_parameters_json().
-        Returns the parameters used for the LC-MS analysis in JSON format.
-    * add_associated_ms2_dda(add_to_lcmsobj=True, auto_process=True, use_parser=True)
-        Adds which MS2 scans are associated with each mass feature to the
-        mass_features dictionary and optionally adds the MS2 spectra to the _ms dictionary.
-    * add_associated_ms1(add_to_lcmsobj=True, auto_process=True, use_parser=True)
-        Adds the MS1 spectra associated with each mass feature to the
-        mass_features dictionary and adds the MS1 spectra to the _ms dictionary.
-    * mass_features_to_df()
-        Returns a pandas dataframe summarizing the mass features in the dataset.
-    * to_mgf(out_file_path, feature_ids=None, ...)
-        Export mass features to a SIRIUS-compatible MGF file.
-    * set_tic_list_from_data(overwrite=False)
-        Sets the TIC list from the mass spectrum objects within the _ms dictionary.
-    * set_retention_time_from_data(overwrite=False)
-        Sets the retention time list from the data in the _ms dictionary.
-    * set_scans_number_from_data(overwrite=False)
-        Sets the scan number list from the data in the _ms dictionary.
-    * plot_composite_mz_features(binsize = 1e-4, ph_int_min_thresh = 0.001, mf_plot = True, ms2_plot = True, return_fig = False, path = None)
-        Generates plot of M/Z features comparing scan time vs M/Z value
-    * search_for_targeted_mass_feature(ms1df: pd.DataFrame, sample: pd.Series, tol_flag = 0)
-        Searches for mass features in specific M/Z and scan time windows that
-        were missed by the persistent homology search
     """
 
     def __init__(
@@ -703,7 +672,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Returns the parameters stored for the LC-MS object in JSON format.
 
         Returns
-        --------
+        -------
         str
             The parameters used for the LC-MS analysis in JSON format.
         """
@@ -713,7 +682,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Removes the unprocessed data from the LCMSBase object.
 
         Parameters
-        -----------
+        ----------
         ms_level : int, optional
             The MS level to remove the unprocessed data for. If None, removes unprocessed data for all MS levels.
 
@@ -871,7 +840,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Populates the mass_features ms2_scan_numbers attribute (on mass_features dictionary on LCMSObject)
 
         Parameters
-        -----------
+        ----------
         auto_process : bool, optional
             If True, auto-processes the MS2 spectra before adding it to the object's _ms dictionary. Default is True.
         use_parser : bool, optional
@@ -934,7 +903,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Add MS1 spectra associated with mass features to the dataset.
 
         Parameters
-        -----------
+        ----------
         auto_process : bool, optional
             If True, auto-processes the MS1 spectra before adding it to the object's _ms dictionary. Default is True.
         use_parser : bool, optional
@@ -1090,7 +1059,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         induced features.
 
         Parameters
-        -----------
+        ----------
         induced_features : bool, optional
             If True, calls the induced_mass_features dictionary. Defaults to False.
         drop_na_cols : bool, optional
@@ -1100,12 +1069,12 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             If None, includes all available columns. Defaults to None.
 
         Raises
-        --------
+        ------
         ValueError
             If the sample provided doesn't contain the mass feature data.
 
         Returns
-        --------
+        -------
         pandas.DataFrame
             A pandas dataframe of mass features with the following columns:
             mf_id, mz, _eic_mz, apex_scan, scan_time, intensity, persistence, area.
@@ -1118,7 +1087,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             """Converts a mass spectrum to a string of m/z:abundance pairs.
 
             Parameters
-            -----------
+            ----------
             mass_spec : MassSpectrum
                 A MassSpectrum object to be converted to a string.
             normalize : bool, optional
@@ -1127,7 +1096,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
                 The minimum normalized abundance value to include in the string, only used if normalize is True. Defaults to 0.01.
 
             Returns
-            --------
+            -------
             str
                 A string of m/z:abundance pairs from the mass spectrum, separated by a semicolon.
             """
@@ -1369,13 +1338,13 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Returns a pandas dataframe summarizing the MS1 annotations for the mass features in the dataset.
 
         Parameters
-        -----------
+        ----------
         suppress_warnings : bool, optional
             If True, suppresses the warning when no MS1 annotations are found.
             Useful when calling from collection-level methods. Default is False.
 
         Returns
-        --------
+        -------
         pandas.DataFrame
             A pandas dataframe of MS1 annotations for the mass features in the dataset.
             The index is set to mf_id (mass feature ID)
@@ -1439,7 +1408,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Returns a pandas dataframe summarizing the MS2 annotations for the mass features in the dataset.
 
         Parameters
-        -----------
+        ----------
         molecular_metadata :  dict of MolecularMetadata objects
             A dictionary of MolecularMetadata objects, keyed by ref_mol_id. Defaults to None.
         suppress_warnings : bool, optional
@@ -1447,7 +1416,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             Useful when calling from collection-level methods. Default is False.
 
         Returns
-        --------
+        -------
         pandas.DataFrame
             A pandas dataframe of MS2 annotations for the mass features in the dataset,
             and optionally molecular metadata. The index is set to mf_id (mass feature ID)
@@ -1514,7 +1483,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             (3) which m/z features are associated with MS2 spectra
 
         Parameters
-        -----------
+        ----------
         binsize :  float
             Desired binsize for the m/z axis of the composite feature map.  Defaults to 1e-4.
         mf_plot : boolean
@@ -1529,7 +1498,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure with the thresholded, unprocessed data on an axis of m/z
             value with respect to scan time if ``return_fig`` is True; otherwise
@@ -1647,7 +1616,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         highest intensity in the window, with the same tie break as a full scan.
 
         Parameters
-        -----------
+        ----------
         ms1df : pd.DataFrame
             Dataframe containing all the possible MS1 values to consider, collected by calling _ms_unprocessed[1] on the sample.
         mz_mins : np.ndarray
@@ -1666,7 +1635,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             Whether to use scan_time_aligned or scan_time. Defaults to False.
 
         Returns
-        --------
+        -------
         dict
             Dictionary mapping set_id to LCMSMassFeature objects.
 
@@ -1769,7 +1738,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         LCMSMassFeature if no satisfactory peak is found in the given window.
 
         Parameters
-        -----------
+        ----------
         ms1df :  Pandas DataFrame
             Dataframe containing all the possible MS1 values to consider, collected by calling _ms_unprocessed[1] on the sample.
         mz_min : float
@@ -1789,7 +1758,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
             Indicates whether to call scan time from scan_time or from scan_time_aligned if using a collection. Defaults to False.
 
         Returns
-        --------
+        -------
         LCMSMassFeature
             Object from ChromaPeak that contains data on selected MS1 peak. If no peak is found, will contain missing
             information and list the apex scan value as -99.
@@ -1817,7 +1786,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Returns the number of mass spectra in the dataset.
 
         Returns
-        --------
+        -------
         int
             The number of mass spectra in the dataset.
         """
@@ -1828,12 +1797,12 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Returns the mass spectrum corresponding to the specified scan number.
 
         Parameters
-        -----------
+        ----------
         scan_number : int
             The scan number of the desired mass spectrum.
 
         Returns
-        --------
+        -------
         MassSpectrum
             The mass spectrum corresponding to the specified scan number.
         """
@@ -1843,7 +1812,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Returns an iterator over the mass spectra in the dataset.
 
         Returns
-        --------
+        -------
         iterator
             An iterator over the mass spectra in the dataset.
         """
@@ -1853,7 +1822,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Sets the TIC list from the mass spectrum objects within the _ms dictionary.
 
         Parameters
-        -----------
+        ----------
         overwrite : bool, optional
             If True, overwrites the TIC list if it is already set. Defaults to False.
 
@@ -1881,7 +1850,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         """Sets the retention time list from the data in the _ms dictionary.
 
         Parameters
-        -----------
+        ----------
         overwrite : bool, optional
             If True, overwrites the retention time list if it is already set. Defaults to False.
 
@@ -1955,7 +1924,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Sets the parameters used for the LC-MS analysis.
 
         Parameters
-        -----------
+        ----------
         paramsinstance : LCMSParameters
             The parameters used for the LC-MS analysis.
         """
@@ -1974,7 +1943,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Sets the scan numbers for the dataset.
 
         Parameters
-        -----------
+        ----------
         scan_numbers_list : list
             A list of scan numbers for the dataset.
         """
@@ -1993,7 +1962,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Sets the retention times for the dataset.
 
         Parameters
-        -----------
+        ----------
         rt_list : list
             A list of retention times for the dataset.
         """
@@ -2012,7 +1981,7 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         Sets the TIC values for the dataset.
 
         Parameters
-        -----------
+        ----------
         tic_list : list
             A list of TIC values for the dataset.
         """
@@ -2025,16 +1994,13 @@ class LCMSCollection(LCMSCollectionCalculations):
     for the initial processing steps.  The LCMS objects are stored in an ordered dictionary with the sample name as the key.
 
     Parameters
-    -----------
+    ----------
 
     Attributes
-    -----------
-
-    Methods
-    --------
+    ----------
 
     Notes
-    ------
+    -----
     This class is not intended to be instantiated directly, but rather instantiated using a parser object and then interacted with.
     #TODO KRH: add docstrings
     """
@@ -2157,7 +2123,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         Concatenates the mass features from all the LCMS objects in the collection.
 
         Returns
-        --------
+        -------
         None, sets the _combined_mass_features or _combined_induced_mass_feature attribute.
 
         Notes
@@ -2272,12 +2238,12 @@ class LCMSCollection(LCMSCollectionCalculations):
         """Checks if the mass features dataframe has expected columns.  If not, adds them.
 
         Returns
-        --------
+        -------
         pandas.DataFrame
             A pandas dataframe of mass features in the collection.
 
         Notes
-        ------
+        -----
         If scan_time_aligned is not in the _combined_mass_features or
         _combined_induced_mass_features, tries to add it.
 
@@ -2326,7 +2292,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         """Plots the TICs for all the LCMS objects in the collection.
 
         Parameters
-        -----------
+        ----------
         ms_level : int, optional
             The MS level to plot the TICs for. Defaults to 1.
         type : str, optional
@@ -2341,7 +2307,7 @@ class LCMSCollection(LCMSCollectionCalculations):
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             The figure if ``return_fig`` is True; otherwise None.
         """
@@ -2393,7 +2359,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         """Plots the alignment of the LCMS objects in the collection.
 
         Parameters
-        -----------
+        ----------
         plot_legend : bool, optional
             If True, plots a legend on the alignment plot that labels each sample. Defaults to False.
         return_fig : bool, optional
@@ -2404,7 +2370,7 @@ class LCMSCollection(LCMSCollectionCalculations):
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             The figure if ``return_fig`` is True; otherwise None.
         """
@@ -2455,7 +2421,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         """Load raw data for a specific sample index in the collection.
 
         Parameters
-        -----------
+        ----------
         sample_idx : int
             The index of the sample in the collection.
         ms_level : int, optional
@@ -2465,7 +2431,7 @@ class LCMSCollection(LCMSCollectionCalculations):
             a list of tuples for multiple ranges. If None, loads all data. Defaults to None.
 
         Raises
-        -------
+        ------
         IndexError
             If the sample index is out of range.
         ValueError
@@ -2474,7 +2440,7 @@ class LCMSCollection(LCMSCollectionCalculations):
             If the spectra parser is not set for the LCMS object or if the parser type does not support loading raw data.
 
         Returns
-        --------
+        -------
         None, but updates the LCMS object with the raw data for the specified MS level.
         """
         if sample_idx < 0 or sample_idx >= len(self.samples):
@@ -2519,21 +2485,21 @@ class LCMSCollection(LCMSCollectionCalculations):
         """Drop raw data for a specific sample index in the collection.
 
         Parameters
-        -----------
+        ----------
         sample_idx : int
             The index of the sample in the collection.
         ms_level : int, optional
             The MS level to drop raw data for. Defaults to 1.
 
         Raises
-        -------
+        ------
         IndexError
             If the sample index is out of range.
         ValueError
             If raw data for the specified MS level is not loaded for the sample index.
 
         Returns
-        --------
+        -------
         None
         """
         if sample_idx < 0 or sample_idx >= len(self.samples):
@@ -2555,20 +2521,20 @@ class LCMSCollection(LCMSCollectionCalculations):
         that were used to create the processed HDF5 files stored in .corems folders.
 
         Parameters
-        -----------
+        ----------
         new_raw_folder : str or Path
             The new folder location containing the raw data files (.raw, .mzML, etc.).
             The method will look for raw files with the same base name as each sample.
 
         Raises
-        -------
+        ------
         FileNotFoundError
             If the new raw folder does not exist.
         FileNotFoundError
             If a raw file for a sample is not found in the new folder.
 
         Returns
-        --------
+        -------
         None, but updates the raw_file_location for each LCMS object in the collection.
 
         Examples
@@ -2614,7 +2580,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         prints a list of other available attributes.
 
         Parameters
-        -----------
+        ----------
         attribute : str
             The desired attribute to be presented in the pivot table. Defaults
             to mass feature ID
@@ -2623,7 +2589,7 @@ class LCMSCollection(LCMSCollectionCalculations):
             attributes that are not collected for induced mass features
 
         Returns
-        --------
+        -------
         pd.DataFrame
             A DataFrame that displays one given attribute across all clusters
             and samples in a collection
@@ -2678,7 +2644,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         is selected using the same logic as process_consensus_features().
 
         Returns
-        --------
+        -------
         pd.DataFrame
             A DataFrame with one row per cluster containing all attributes for
             each cluster's representative mass feature. Includes:
@@ -3190,7 +3156,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         Sets the parameters used for the LCMS analysis collection.
 
         Parameters
-        -----------
+        ----------
         paramsinstance : LCMSCollectionParameters
             The parameters used for the LC-MS analysis.
         """

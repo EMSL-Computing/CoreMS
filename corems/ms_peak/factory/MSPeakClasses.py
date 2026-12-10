@@ -13,7 +13,7 @@ from corems.ms_peak.calc.MSPeakCalc import MSPeakCalculation
 class _MSPeak(MSPeakCalculation):
     """A class representing a peak in a mass spectrum.
 
-    Parameters:
+    Parameters
     ----------
     polarity : int
         Acquisition polarity of the peak (``+1`` or ``-1``). Historically
@@ -37,28 +37,6 @@ class _MSPeak(MSPeakCalculation):
     exp_freq : float, optional
         The experimental frequency of the peak.
 
-    Methods:
-    -------
-    * __len__().
-        Returns the number of molecular formulas associated with the peak.
-    * __setitem__(position, molecular_formula_obj).
-        Sets the molecular formula at the specified position.
-    * __getitem__(position) -> MolecularFormula.
-        Returns the molecular formula at the specified position.
-    * change_kendrick_base(kendrick_dict_base).
-        Changes the kendrick base for the peak.
-    * add_molecular_formula(molecular_formula_obj).
-        Adds a molecular formula to the peak.
-    * remove_molecular_formula(mf_obj).
-        Removes a molecular formula from the peak.
-    * clear_molecular_formulas().
-        Clears all molecular formulas associated with the peak.
-    * plot_simulation(sim_type="lorentz", ax=None, color="green", oversample_multiplier=1, delta_rp=0, mz_overlay=1).
-        Plots the simulated peak.
-    * plot(ax=None, color="black", derivative=True, deriv_color='red').
-        Plots the peak.
-    * best_molecular_formula_candidate().
-        Returns the best molecular formula candidate for the peak.
     """
 
     def __init__(
@@ -135,18 +113,21 @@ class _MSPeak(MSPeakCalculation):
         self.polarity = int(value)
 
     def __len__(self):
+        """Returns the number of molecular formulas associated with the peak."""
         return len(self.molecular_formulas)
 
     def __setitem__(self, position, molecular_formula_obj):
+        """Sets the molecular formula at the specified position."""
         self.molecular_formulas[position] = molecular_formula_obj
 
     def __getitem__(self, position) -> MolecularFormula:
+        """Returns the molecular formula at the specified position."""
         return self.molecular_formulas[position]
 
     def change_kendrick_base(self, kendrick_dict_base):
         """Changes the kendrick base for the peak.
 
-        Parameters:
+        Parameters
         ----------
         kendrick_dict_base : dict
             The kendrick base dictionary.
@@ -159,12 +140,12 @@ class _MSPeak(MSPeakCalculation):
     def add_molecular_formula(self, molecular_formula_obj):
         """Adds a molecular formula to the peak.
 
-        Parameters:
+        Parameters
         ----------
         molecular_formula_obj : MolecularFormula
             The molecular formula object to be added.
 
-        Returns:
+        Returns
         -------
         MolecularFormula
             The molecular formula object added.
@@ -185,7 +166,7 @@ class _MSPeak(MSPeakCalculation):
     def remove_molecular_formula(self, mf_obj):
         """Removes a molecular formula from the peak.
 
-        Parameters:
+        Parameters
         ----------
         mf_obj : MolecularFormula
             The molecular formula object to be removed.
@@ -253,7 +234,7 @@ class _MSPeak(MSPeakCalculation):
     ):
         """Plots the simulated peak.
 
-        Parameters:
+        Parameters
         ----------
         sim_type : str, optional
             The type of simulation to be plotted.
@@ -274,7 +255,7 @@ class _MSPeak(MSPeakCalculation):
             The mz overlay.
             Default is 1.
 
-        Returns:
+        Returns
         -------
         matplotlib.axes
             The axes where the simulated peak was plotted.
@@ -312,7 +293,7 @@ class _MSPeak(MSPeakCalculation):
     ):  # pragma: no cover
         """Plots the peak.
 
-        Parameters:
+        Parameters
         ----------
         ax : matplotlib.axes, optional
             The axes to plot the peak.
@@ -327,7 +308,7 @@ class _MSPeak(MSPeakCalculation):
             The color of the derivative of the peak.
             Default is "red".
 
-        Returns:
+        Returns
         -------
         matplotlib.axes
             The axes where the peak was plotted.

@@ -42,13 +42,6 @@ class MassErrorPrediction(Thread):
     interpolation : str
         The interpolation method for missing data.
 
-    Methods
-    -------
-    * run().
-        Runs the mass error prediction calculation.
-    * get_results().
-        Returns the calculated error distribution dataframe.
-
     """
 
     def __init__(
@@ -328,7 +321,7 @@ class MassErrorPrediction(Thread):
         """Sum the abundances of the simulated peaks.
 
         Parameters
-        ------
+        ----------
         tuple_mz_abun_list : tuple
             A tuple containing the mz and abundance lists.
 
@@ -383,7 +376,7 @@ class MassErrorPrediction(Thread):
         """Find the peak apex.
 
         Parameters
-        ------
+        ----------
         mz : array
             The mz array.
         abund : array
@@ -413,7 +406,7 @@ class MassErrorPrediction(Thread):
         """Find the peak valley.
 
         Parameters
-        ------
+        ----------
         mz : array
             The mz array.
         abund : array

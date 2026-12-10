@@ -41,22 +41,6 @@ class MzDomainCalibration:
     ref_mass_list_path : str or Path
         The path to the reference mass list.
 
-    Methods
-    -------
-    * run().
-        Main function to run this class.
-    * load_ref_mass_list().
-        Load reference mass list (Bruker format).
-    * gen_ref_mass_list_from_assigned(min_conf=0.7).
-        Generate reference mass list from assigned masses.
-    * find_calibration_points(df_ref, calib_ppm_error_threshold=(-1, 1), calib_snr_threshold=5).
-        Find calibration points in the mass spectrum based on the reference mass list.
-    * robust_calib(param, cal_peaks_mz, cal_refs_mz, order=1).
-        Recalibration function.
-    * recalibrate_mass_spectrum(cal_peaks_mz, cal_refs_mz, order=1, diagnostic=False).
-        Main recalibration function which uses a robust linear regression.
-
-
     """
 
     def __init__(self, mass_spectrum, ref_masslist, mzsegment=None):

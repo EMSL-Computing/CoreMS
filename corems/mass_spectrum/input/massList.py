@@ -321,10 +321,6 @@ class ReadMassList(MassListBaseClass):
     MassListBaseClass : class
         The base class for reading mass list data types.
 
-    Methods
-    -------
-    * get_mass_spectrum(polarity, scan=0, auto_process=True, loadSettings=True). Reads mass list data types and returns the mass spectrum object.
-
     """
 
     def get_mass_spectrum(
@@ -412,10 +408,6 @@ class ReadBrukerXMLList(MassListBaseClass):
     ----------
     MassListBaseClass : class
         The base class for reading mass list data types and returning the mass spectrum object.
-
-    Methods
-    -------
-    * get_mass_spectrum(polarity: bool = None, scan: int = 0, auto_process: bool = True, loadSettings: bool = True). Reads mass list data types and returns the mass spectrum object.
 
     """
 

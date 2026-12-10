@@ -11,7 +11,7 @@ class LowResMassSpectralMatch(Thread):
     """A class representing a low-resolution mass spectral match.
 
     Parameters
-    -----------
+    ----------
     gcms_obj : object
         The GC-MS object.
     sql_obj : object, optional
@@ -20,20 +20,13 @@ class LowResMassSpectralMatch(Thread):
         Flag indicating if the match is for calibration. Default is False.
 
     Attributes
-    -----------
+    ----------
     gcms_obj : object
         The GC-MS object.
     sql_obj : object
         The SQL object for database operations.
     calibration : bool
         Flag indicating if the match is for calibration.
-
-    Methods
-    --------
-    * metabolite_detector_score(gc_peak, ref_obj, spectral_simi).
-        Calculates the spectral similarity scores and the similarity score for a given GC peak and reference object.
-    * run().
-        Runs the low-resolution mass spectral match.
 
     """
 
@@ -58,7 +51,7 @@ class LowResMassSpectralMatch(Thread):
         Calculates the spectral similarity scores and the similarity score for a given GC peak and reference object.
 
         Parameters
-        -----------
+        ----------
         gc_peak : object
             The GC peak object.
         ref_obj : object
@@ -67,7 +60,7 @@ class LowResMassSpectralMatch(Thread):
             The spectral similarity object.
 
         Returns
-        --------
+        -------
         tuple
             A tuple containing the spectral similarity scores, RI score, and similarity score.
 

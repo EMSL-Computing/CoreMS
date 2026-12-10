@@ -27,13 +27,6 @@ class ReadCoremsMassSpectraText(ReadCoremsMasslist, Thread):
     lcms : LCMSBase
         LCMSBase object for storing the mass spectra data.
 
-    Methods
-    -------
-    * get_scans_filename(). Get the filenames of all the scan files associated with the CoreMS file.
-    * set_filepath_datatype_and_delimiter(file_path_obj). Set the file path, data type, and delimiter based on the file path object.
-    * import_mass_spectra(). Import the mass spectra from the scan files and add them to the LCMSBase object.
-    * run(). Run the import_mass_spectra method to create the LCMSBase object.
-    * get_lcms_obj(). Get the LCMSBase object.
     """
 
     def __init__(self, file_location, analyzer="Unknown", instrument_label="Unknown"):
@@ -56,6 +49,7 @@ class ReadCoremsMassSpectraText(ReadCoremsMasslist, Thread):
         )
 
     def get_scans_filename(self) -> list:
+        """Get the filenames of all the scan files associated with the CoreMS file."""
         all_other = self.file_location.glob("*_scan*[!.json]")
 
         scans_filepath = [
@@ -68,6 +62,7 @@ class ReadCoremsMassSpectraText(ReadCoremsMasslist, Thread):
         return scans_filepath
 
     def set_filepath_datatype_and_delimiter(self, file_path_obj) -> None:
+        """Set the file path, data type, and delimiter based on the file path object."""
         self.file_location = file_path_obj
 
         if file_path_obj.suffix == ".pkl":
@@ -92,6 +87,7 @@ class ReadCoremsMassSpectraText(ReadCoremsMasslist, Thread):
                 )
 
     def import_mass_spectra(self) -> None:
+        """Import the mass spectra from the scan files and add them to the LCMSBase object."""
         list_rt, list_tic, list_scan = list(), list(), list()
 
         for scan_number, file_path_obj in self.get_scans_filename():
@@ -123,7 +119,8 @@ class ReadCoremsMassSpectraText(ReadCoremsMasslist, Thread):
         If the LCMSBase object is already initialized, it is returned.
         Otherwise, an exception is raised.
 
-        Raises:
+        Raises
+        ------
             Exception: If the LCMSBase object is not initialized.
         """
         if self.lcms:

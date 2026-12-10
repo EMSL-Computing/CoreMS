@@ -239,41 +239,6 @@ class ReadCoreMSHDFMassSpectra(
     parameters_location : str
         The location of the parameters file (json or toml).
 
-    Methods
-    -------
-    * import_mass_spectra(mass_spectra).
-        Imports all mass spectra from the HDF5 file onto the LCMS or MassSpectraBase object.
-    * get_mass_spectrum_from_scan(scan_number).
-        Return mass spectrum data object from scan number.
-    * load().
-        Placeholder method to meet the requirements of the SpectraParserInterface.
-    * run(mass_spectra).
-        Runs the importer functions to populate a LCMS or MassSpectraBase object.
-    * import_scan_info(mass_spectra).
-        Imports the scan info from the HDF5 file to populate the _scan_info attribute
-        on the LCMS or MassSpectraBase object
-    * import_ms_unprocessed(mass_spectra).
-        Imports the unprocessed mass spectra from the HDF5 file to populate the
-        _ms_unprocessed attribute on the LCMS or MassSpectraBase object
-    * import_parameters(mass_spectra).
-        Imports the parameters from the HDF5 file to populate the parameters
-        attribute on the LCMS or MassSpectraBase object
-    * import_mass_features(mass_spectra).
-        Imports the mass features from the HDF5 file to populate the mass_features
-        attribute on the LCMS or MassSpectraBase object
-    * import_eics(mass_spectra).
-        Imports the extracted ion chromatograms from the HDF5 file to populate the
-        eics attribute on the LCMS or MassSpectraBase object
-    * import_spectral_search_results(mass_spectra).
-        Imports the spectral search results from the HDF5 file to populate the
-        spectral_search_results attribute on the LCMS or MassSpectraBase object
-    * get_mass_spectra_obj().
-        Return mass spectra data object, populating the _ms list on the LCMS or
-        MassSpectraBase object from the HDF5 file
-    * get_lcms_obj().
-        Return LCMSBase object, populating the majority of the attributes on the
-        LCMS object from the HDF5 file
-
     """
 
     def __init__(self, file_location: str):
@@ -359,7 +324,7 @@ class ReadCoreMSHDFMassSpectra(
         return mass_spectra_list
 
     def load(self) -> None:
-        """ """
+        """Placeholder method to meet the requirements of the SpectraParserInterface."""
         pass
 
     def get_ms_raw(

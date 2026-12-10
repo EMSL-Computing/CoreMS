@@ -22,7 +22,7 @@ class ReadBrukerSolarix(object):
         the full path of the .d folder
 
     Attributes
-    --------
+    ----------
     d_directory_location : str
         the full path of the .d folder
     file_location : str
@@ -34,21 +34,6 @@ class ReadBrukerSolarix(object):
     scan_attr : str
         the full path of the scan.xml file
 
-
-    Methods
-    -------
-    * get_transient().
-        Read the data and settings returning a Transient class
-    * get_scan_attr().
-        Read the scan retention times, TIC values and scan indices.
-    * locate_file(folder, type_file_name).
-        Find the full path of a specific file within the acquisition .d folder or subfolders
-    * parse_parameters(parameters_filename).
-        Open the given file and retrieve all parameters from apexAcquisition.method
-    * fix_freq_limits(d_parameters).
-        Read and set the correct frequency limits for the spectrum
-    * get_excite_sweep_range(filename).
-        Determine excitation sweep range from ExciteSweep file
 
     """
 
@@ -205,7 +190,7 @@ class ReadBrukerSolarix(object):
         """Function to read and set the correct frequency limits for the spectrum
 
         Notes
-        --------
+        -----
         This is using the excitation limits from the apexAcquisition.method file,
         which may not match the intended detection limits in edge cases.
         In default acquisitions, excitation and detection are the same.

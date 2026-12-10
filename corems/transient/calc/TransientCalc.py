@@ -52,27 +52,6 @@ class TransientCalculations(object):
     exc_high_freq : float
         The high frequency of the excitation (Hz)
 
-    Methods
-    -------
-    * cal_transient_time().
-        Calculate the time domain length of the transient
-    * zero_fill(transient).
-        Zero fill the transient
-    * truncation(transient).
-        Truncate the transient
-    * apodization(transient).
-        Apodization of the transient
-    * calculate_frequency_domain(number_data_points).
-        Calculate the frequency domain (axis) of the transient
-    * cut_freq_domain(freqdomain_X, freqdomain_Y).
-        Cut the frequency domain of the transient
-    * phase_and_absorption_mode_ft().
-        [Not Functional] Produce a phased absorption mode FT spectrum
-    * magnitude_mode_ft(transient).
-        Perform magnitude mode FT of the transient
-    * correct_dc_offset().
-        [Not Yet Implemented] Correct the DC offset of the transient
-
     """
 
     def cal_transient_time(self):

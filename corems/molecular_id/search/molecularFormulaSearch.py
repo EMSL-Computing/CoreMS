@@ -71,23 +71,6 @@ class SearchMolecularFormulas:
         Flag to indicate whether to find isotopologues.
 
 
-    Methods
-    -------
-    * run_search().
-        Run the molecular formula search.
-    * run_worker_mass_spectrum().
-        Run the molecular formula search on the mass spectrum object.
-    * run_worker_ms_peaks().
-        Run the molecular formula search on the given list of mass spectrum peaks.
-    * database_to_dict().
-        Convert the database results to a dictionary.
-    * run_molecular_formula().
-        Run the molecular formula search on the given list of mass spectrum peaks.
-    * search_mol_formulas().
-        Search for molecular formulas in the mass spectrum.
-    * ion_charges_for_search().
-        Build the signed charge tuple from polarity and absolute min/max settings.
-
     """
 
     def __init__(
@@ -678,16 +661,6 @@ class SearchMolecularFormulaWorker:
     find_isotopologues : bool
         Flag to indicate whether to find isotopologues.
 
-    Methods
-    -------
-    * reset_error().
-        Reset the error variables.
-    * set_last_error().
-        Set the last error.
-    * find_formulas().
-        Find the formulas.
-    * calc_error().
-        Calculate the error.
     """
 
     # TODO add reset error function
@@ -805,7 +778,7 @@ class SearchMolecularFormulaWorker:
             The method, by default 'ppm'.
 
         Raises
-        -------
+        ------
         Exception
             If the method is not ppm or ppb.
 
@@ -1039,23 +1012,6 @@ class SearchMolecularFormulasLC:
     find_isotopologues : bool, optional
         Flag to indicate whether to find isotopologues, by default True.
 
-    Methods
-    -------
-
-    * search_spectra_against_candidates().
-        Search a list of mass spectra against a list of candidate formulas with a given ion type, charge, and optional adduct_atom.
-    * bulk_run_molecular_formula_search().
-        Run the molecular formula search on the given list of mass spectra.
-        Pulls the settings from the LCMSBase object to set ion type and charge to search for.
-    * run_mass_feature_search().
-        Run the molecular formula search on mass features.
-        Calls bulk_run_molecular_formula_search() with specified mass spectra and mass peaks.
-    * run_untargeted_worker_ms1().
-        Run untargeted molecular formula search on the ms1 mass spectrum.
-        DEPRECATED: use run_mass_feature_search() or bulk_run_molecular_formula_search() instead.
-    * run_target_worker_ms1().
-        Run targeted molecular formula search on the ms1 mass spectrum.
-        DEPRECATED: use run_mass_feature_search() or bulk_run_molecular_formula_search() instead.
     """
 
     def __init__(self, lcms_obj, sql_db=None, first_hit=False, find_isotopologues=True):

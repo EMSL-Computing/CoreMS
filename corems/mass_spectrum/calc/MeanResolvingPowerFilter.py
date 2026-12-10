@@ -31,20 +31,12 @@ class MeanResolvingPowerFilter:
     The MeanResolvingPowerFilter class provides methods to calculate the m/z normalized resolving power, fit a Gaussian distribution to it, and filter out peaks that are outside of the user-defined number of standard deviations.
 
     Attributes
-    -------
+    ----------
     mass_spectrum (object): The mass spectrum object.
     ndeviations (int): The number of standard deviations used for filtering.
     plot (bool): Flag indicating whether to plot the results.
     guess_pars (bool): Flag indicating whether to guess the parameters for the Gaussian model.
     return_rps (bool): Flag indicating whether to return the calculated resolving powers, will return the NORMALISED resolving power, the mean, and the standard deviation.
-
-    Methods
-    ------
-    * extract_peaks(): Extracts the peaks from the mass spectrum.
-    * normalise_rps(tmpdf_ms): Normalizes the resolving powers to be independent of m/z.
-    * calculate_distribution(tmpdf_ms): Calculates the distribution of the resolving powers.
-    * create_index_list_to_remove(tmpdf_ms, rps_thresh): Creates an index list of peaks to remove based on the calculated thresholds.
-    * main(): Executes the main filtering process and returns the index list of peaks to remove.
 
     References
     ----------
@@ -75,7 +67,7 @@ class MeanResolvingPowerFilter:
         """Extracts the peaks from the mass spectrum.
 
         Returns
-        ----------
+        -------
         tmpdf_ms : Pandas DataFrame
             A DataFrame containing the extracted peaks.
         """
@@ -98,12 +90,12 @@ class MeanResolvingPowerFilter:
         """Normalizes the resolving powers to be independent of m/z.
 
         Parameters
-        ------
+        ----------
         tmpdf_ms : Pandas DataFrame
             A DataFrame containing the extracted peaks.
 
         Returns
-        --------
+        -------
         tmpdf_ms : Pandas DataFrame
             A DataFrame with the resolving powers normalized.
         """
@@ -121,12 +113,12 @@ class MeanResolvingPowerFilter:
         """Calculates the distribution of the resolving powers.
 
         Parameters
-        --------
+        ----------
         tmpdf_ms : Pandas DataFrame
             A DataFrame containing the extracted peaks with normalized resolving powers.
 
         Returns
-        --------
+        -------
         rps_thresh : list
             A list of the calculated thresholds for filtering.
         """
@@ -172,14 +164,14 @@ class MeanResolvingPowerFilter:
         """Creates an index list of peaks to remove based on the calculated thresholds.
 
         Parameters
-        ---------
+        ----------
         tmpdf_ms : Pandas DataFrame
             A DataFrame containing the extracted peaks with normalized resolving powers.
         rps_thresh : list
             A list of the calculated thresholds for filtering.
 
         Returns
-        ----------
+        -------
         index_to_keep :list
             A list of indices of peaks to keep.
         """
@@ -195,7 +187,7 @@ class MeanResolvingPowerFilter:
         """Executes the main filtering process and returns the index list of peaks to remove.
 
         Returns
-        --------
+        -------
         index_to_remove : list
             A list of indices of peaks to remove.
         """

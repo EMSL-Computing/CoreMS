@@ -26,19 +26,6 @@ class FreqDomain_Calibration:
     freq_exp_ms : ndarray
         Array of experimental frequencies for mass spectrum.
 
-    Methods
-    -------
-    * recal_mass_spec(mz_domain, Aterm, Bterm, Cterm).
-        Recalibrate the mass spectrum with the given parameters.
-    * linear().
-        Perform linear calibration.
-    * quadratic(iteration=False).
-        Perform quadratic calibration.
-    * ledford_calibration(iteration=False).
-        Perform Ledford calibration.
-    * step_fit(steps=4).
-        Perform step fit calibration.
-
     """
 
     def __init__(self, mass_spectrum, selected_mass_peaks, include_isotopologue=False):

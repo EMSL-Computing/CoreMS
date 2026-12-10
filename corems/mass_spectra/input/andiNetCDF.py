@@ -19,7 +19,7 @@ class ReadAndiNetCDF(Thread):
     A class for reading AndiNetCDF files and extracting mass spectra data.
 
     Parameters
-    -----------
+    ----------
     file_location : str or Path
             The location of the AndiNetCDF file.
     analyzer : str, optional
@@ -30,7 +30,7 @@ class ReadAndiNetCDF(Thread):
             Whether to automatically process the data (default is True).
 
     Attributes
-    -----------
+    ----------
     file_location : Path
             The path to the AndiNetCDF file.
     net_cdf_obj : Dataset
@@ -51,19 +51,6 @@ class ReadAndiNetCDF(Thread):
             The label of the instrument.
     gcms : GCMSBase
             The GCMSBase object for storing mass spectra data.
-
-    Methods
-    --------
-    * polarity().
-            Get the polarity of the ionization.
-    * get_mass_spectrum(mz, abun, rp, d_params).
-            Add a mass spectrum to the GCMSBase object.
-    * run().
-            Populate the GCMSBase object with mass spectra data.
-    * import_mass_spectra(d_params).
-            Import mass spectra data from the AndiNetCDF file.
-    * get_gcms_obj().
-            Get the GCMSBase object.
 
     """
 
@@ -126,7 +113,7 @@ class ReadAndiNetCDF(Thread):
         Add a mass spectrum to the GCMSBase object.
 
         Parameters
-        -----------
+        ----------
         mz : array-like
                 The m/z values of the mass spectrum.
         abun : array-like
@@ -158,7 +145,7 @@ class ReadAndiNetCDF(Thread):
         Import mass spectra data from the AndiNetCDF file.
 
         Parameters
-        -----------
+        ----------
         d_params : dict
                 Additional parameters for the mass spectra.
 

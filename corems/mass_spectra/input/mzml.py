@@ -42,24 +42,7 @@ class MZMLSpectraParser(SpectraParserInterface):
     sample_name : str
         The name of the sample being analyzed.
 
-    Methods
-    -------
-    * load().
-        Load mzML file using pymzml.run.Reader and return the data as a numpy array.
-    * run(spectra=True).
-        Parses the mzml file and returns a dictionary of mass spectra dataframes and a scan metadata dataframe.
-    * get_mass_spectrum_from_scan(scan_number, polarity, auto_process=True)
-        Parses the mzml file and returns a MassSpecBase object from a single scan.
-    * get_mass_spectra_obj().
-        Parses the mzml file and instantiates a MassSpectraBase object.
-    * get_lcms_obj().
-        Parses the mzml file and instantiates an LCMSBase object.
-    * get_instrument_info().
-        Return instrument information from the mzML file.
-    * get_creation_time().
-        Return the creation time of the mzML file as a datetime object.
-
-    Inherits from ThermoBaseClass and SpectraParserInterface
+    Inherits from SpectraParserInterface.
     """
 
     def __init__(

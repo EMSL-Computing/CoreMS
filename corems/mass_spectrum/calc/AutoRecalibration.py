@@ -38,10 +38,6 @@ class HighResRecalibration:
     ppmRangeprior : float, optional
         The range of the prior distribution (ppm). The default is 15.
 
-    Methods
-    --------
-    * determine_error_boundaries(). Determine the error boundaries for recalibration space.
-
     Notes
     -----
     This initialisation function creates a copy of the MassSpectrum object to avoid over-writing assignments.

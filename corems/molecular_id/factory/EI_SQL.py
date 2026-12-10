@@ -29,7 +29,7 @@ class Metadatar(Base):
     """This class is used to store the metadata of the compounds in the database
 
     Attributes
-    -----------
+    ----------
     id : int
         The id of the compound.
     cas : str
@@ -77,7 +77,7 @@ class LowResolutionEICompound(Base):
     """This class is used to store the molecular and spectral data of the compounds in the low res EI database
 
     Attributes
-    -----------
+    ----------
     id : int
         The id of the compound.
     name : str
@@ -184,7 +184,7 @@ class MetaboliteMetadata:
     """Dataclass for the Metabolite Metadata
 
     Attributes
-    -----------
+    ----------
     id : int
         The id of the compound.
     cas : str
@@ -242,12 +242,12 @@ class LowResCompoundRef:
     This class is used to store the molecular and spectral data of the compounds in the low res EI database
 
     Parameters
-    -----------
+    ----------
     compounds_dict : dict
         A dictionary representing the compound.
 
     Attributes
-    -----------
+    ----------
     id : int
         The id of the compound.
     name : str
@@ -336,54 +336,21 @@ class EI_LowRes_SQLite:
     A class for interacting with a SQLite database for low-resolution EI compounds.
 
     Parameters
-    -----------
+    ----------
     url : str, optional
         The URL of the SQLite database. Default is 'sqlite://'.
 
     Attributes
-    -----------
+    ----------
     engine : sqlalchemy.engine.Engine
         The SQLAlchemy engine for connecting to the database.
     session : sqlalchemy.orm.Session
         The SQLAlchemy session for executing database operations.
 
-    Methods
-    --------
-    * __init__(self, url='sqlite://').
-        Initializes the EI_LowRes_SQLite object.
-    * __exit__(self, exc_type, exc_val, exc_tb).
-        Closes the database connection.
-    * init_engine(self, url).
-        Initializes the SQLAlchemy engine.
-    * __enter__(self).
-        Returns the EI_LowRes_SQLite object.
-    * add_compound_list(self, data_dict_list).
-        Adds a list of compounds to the database.
-    * add_compound(self, data_dict).
-        Adds a single compound to the database.
-    * commit(self).
-        Commits the changes to the database.
-    * row_to_dict(self, row).
-        Converts a database row to a dictionary.
-    * get_all(self).
-        Retrieves all compounds from the database.
-    * query_min_max_rt(self, min_max_rt).
-        Queries compounds based on retention time range.
-    * query_min_max_ri(self, min_max_ri).
-        Queries compounds based on RI range.
-    * query_names_and_rt(self, min_max_rt, compound_names).
-        Queries compounds based on compound names and retention time range.
-    * query_min_max_ri_and_rt(self, min_max_ri, min_max_rt).
-        Queries compounds based on RI range and retention time range.
-    * delete_compound(self, compound).
-        Deletes a compound from the database.
-    * purge(self).
-        Deletes all compounds from the database table.
-    * clear_data(self).
-        Clears all tables in the database.
     """
 
     def __init__(self, url="sqlite://"):
+        """Initializes the EI_LowRes_SQLite object."""
         self.engine = self.init_engine(url)
 
         Base.metadata.create_all(self.engine)
@@ -402,12 +369,12 @@ class EI_LowRes_SQLite:
         """Initializes the SQLAlchemy engine.
 
         Parameters
-        -----------
+        ----------
         url : str
             The URL of the SQLite database.
 
         Returns
-        --------
+        -------
         sqlalchemy.engine.Engine
             The SQLAlchemy engine for connecting to the database.
         """
@@ -429,7 +396,7 @@ class EI_LowRes_SQLite:
         """Adds a list of compounds to the database.
 
         Parameters
-        -----------
+        ----------
         data_dict_list : list of dict
             A list of dictionaries representing the compounds.
         """
@@ -448,7 +415,7 @@ class EI_LowRes_SQLite:
         """Adds a single compound to the database.
 
         Parameters
-        -----------
+        ----------
         data_dict : dict
             A dictionary representing the compound.
 
@@ -469,12 +436,12 @@ class EI_LowRes_SQLite:
         """Converts a database row to a dictionary.
 
         Parameters
-        -----------
+        ----------
         row : sqlalchemy.engine.row.Row
             A row from the database.
 
         Returns
-        --------
+        -------
         dict
             A dictionary representing the compound.
         """
@@ -500,7 +467,7 @@ class EI_LowRes_SQLite:
         """Retrieves all compounds from the database.
 
         Returns
-        --------
+        -------
         list
             A list of dictionaries representing the compounds.
         """
@@ -515,12 +482,12 @@ class EI_LowRes_SQLite:
         """Queries compounds based on retention time range.
 
         Parameters
-        -----------
+        ----------
         min_max_rt : tuple
             A tuple containing the minimum and maximum retention time values.
 
         Returns
-        --------
+        -------
         list
             A list of dictionaries representing the compounds.
         """
@@ -536,7 +503,7 @@ class EI_LowRes_SQLite:
         """Queries compounds based on RI range.
 
         Parameters
-        -----------
+        ----------
         min_max_ri : tuple
             A tuple containing the minimum and maximum RI values.
         """
@@ -554,14 +521,14 @@ class EI_LowRes_SQLite:
         """Queries compounds based on compound names and retention time range.
 
         Parameters
-        -----------
+        ----------
         min_max_rt : tuple
             A tuple containing the minimum and maximum retention time values.
         compound_names : list
             A list of compound names.
 
         Returns
-        --------
+        -------
         list
             A list of dictionaries representing the compounds.
 
@@ -590,14 +557,14 @@ class EI_LowRes_SQLite:
         """Queries compounds based on RI range and retention time range.
 
         Parameters
-        -----------
+        ----------
         min_max_ri : tuple
             A tuple containing the minimum and maximum RI values.
         min_max_rt : tuple
             A tuple containing the minimum and maximum retention time values.
 
         Returns
-        --------
+        -------
         list
             A list of dictionaries representing the compounds.
 
@@ -621,7 +588,7 @@ class EI_LowRes_SQLite:
         """Deletes a compound from the database.
 
         Parameters
-        -----------
+        ----------
         compound : LowResolutionEICompound
             A compound object.
 
@@ -638,7 +605,7 @@ class EI_LowRes_SQLite:
         """Deletes all compounds from the database table.
 
         Notes
-        ------
+        -----
         Careful, this will delete the entire database table.
         """
         self.session.query(LowResolutionEICompound).delete()

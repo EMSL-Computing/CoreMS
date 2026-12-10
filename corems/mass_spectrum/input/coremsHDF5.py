@@ -26,18 +26,6 @@ class ReadCoreMSHDF_MassSpectrum(ReadCoremsMasslist):
     file_location : str or S3Path
         The path to the CoreMS HDF5 file.
 
-    Methods
-    -------
-    * load_raw_data(scan_index=0). Read a scan's stored profile arrays, if present.
-    * load_peak_profile_indices(scan_index=0, time_index=-1). Read a scan's stored per-peak profile indices for a given peak-table version, if present.
-    * get_mass_spectrum(scan_number=0, time_index=-1, auto_process=True, load_settings=True, load_raw=True, load_molecular_formula=True, force_centroid=False). Get a mass spectrum object.
-    * load_settings(mass_spectrum, scan_index=0, time_index=-1). Load settings into the mass spectrum object.
-    * get_dataframe(scan_index=0, time_index=-1). Get a pandas DataFrame representing the mass spectrum.
-    * get_time_index_to_pull(scan_label, time_index). Get the time index to pull from the HDF5 file.
-    * get_high_level_attr_data(attr_str). Get high-level attribute data from the HDF5 file.
-    * get_scan_group_attr_data(scan_index, time_index, attr_group, attr_srt=None). Get scan group attribute data from the HDF5 file.
-    * get_raw_data_attr_data(scan_index, attr_group, attr_str). Get raw data attribute data from the HDF5 file.
-    * get_output_parameters(polarity, scan_index=0). Get the output parameters for the mass spectrum.
     """
 
     def __init__(self, file_location):

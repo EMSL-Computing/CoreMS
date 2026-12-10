@@ -44,35 +44,19 @@ class LowResGCMSExport:
 
     This class provides methods to export low resolution GC-MS data to various formats such as Excel, CSV, Parquet, HDF5, and Pandas DataFrame.
 
-    Parameters:
+    Parameters
     ----------
     out_file_path : str
         The output file path.
     gcms : object
         The low resolution GCMS object.
 
-    Attributes:
+    Attributes
     ----------
     output_file : Path
         The output file path as a Path object.
     gcms : object
         The low resolution GCMS object.
-
-    Methods:
-    -------
-    * get_pandas_df(id_label="corems:"). Get the exported data as a Pandas DataFrame.
-    * get_json(nan=False, id_label="corems:"). Get the exported data as a JSON string.
-    * to_pandas(write_metadata=True, id_label="corems:"). Export the data to a Pandas DataFrame and save it as a pickle file.
-    * to_excel(write_mode='a', write_metadata=True, id_label="corems:"),
-        Export the data to an Excel file.
-    * to_csv(separate_output=False, write_mode="w", write_metadata=True, id_label="corems:").
-        Export the data to a CSV file.
-    * to_parquet(write_metadata=True, id_label="corems:").
-        Export the data to a Parquet file.
-    * to_hdf(id_label="corems:").
-        Export the data to an HDF5 file.
-    * get_data_stats(gcms).
-        Get statistics about the GCMS data.
 
     """
 
@@ -86,7 +70,7 @@ class LowResGCMSExport:
     def _init_columns(self):
         """Initialize the column names for the exported data.
 
-        Returns:
+        Returns
         -------
         list
             The list of column names.
@@ -141,12 +125,12 @@ class LowResGCMSExport:
     def get_pandas_df(self, id_label="corems:"):
         """Get the exported data as a Pandas DataFrame.
 
-        Parameters:
+        Parameters
         ----------
         id_label : str, optional
             The ID label for the data. Default is "corems:".
 
-        Returns:
+        Returns
         -------
         DataFrame
             The exported data as a Pandas DataFrame.
@@ -165,7 +149,7 @@ class LowResGCMSExport:
     def get_json(self, nan=False, id_label="corems:"):
         """Get the exported data as a JSON string.
 
-        Parameters:
+        Parameters
         ----------
         nan : bool, optional
             Whether to include NaN values in the JSON string. Default is False.
@@ -185,7 +169,7 @@ class LowResGCMSExport:
     def to_pandas(self, write_metadata=True, id_label="corems:"):
         """Export the data to a Pandas DataFrame and save it as a pickle file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file.
@@ -209,7 +193,7 @@ class LowResGCMSExport:
     def to_excel(self, write_mode="a", write_metadata=True, id_label="corems:"):
         """Export the data to an Excel file.
 
-        Parameters:
+        Parameters
         ----------
         write_mode : str, optional
             The write mode for the Excel file. Default is 'a' (append).
@@ -256,7 +240,7 @@ class LowResGCMSExport:
     ):
         """Export the data to a CSV file.
 
-        Parameters:
+        Parameters
         ----------
         separate_output : bool, optional
             Whether to separate the output into multiple files. Default is False.
@@ -301,7 +285,7 @@ class LowResGCMSExport:
     def to_parquet(self, write_metadata=True, id_label="corems:"):
         """Export the data to a Parquet file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file. Default is True.
@@ -328,7 +312,7 @@ class LowResGCMSExport:
     def to_hdf(self, id_label="corems:"):
         """Export the data to an HDF5 file.
 
-        Parameters:
+        Parameters
         ----------
         id_label : str, optional
             The ID label for the data. Default is "corems:".
@@ -473,12 +457,12 @@ class LowResGCMSExport:
     def get_data_stats(self, gcms):
         """Get statistics about the GCMS data.
 
-        Parameters:
+        Parameters
         ----------
         gcms : object
             The low resolution GCMS object.
 
-        Returns:
+        Returns
         -------
         dict
             A dictionary containing the data statistics.
@@ -517,7 +501,7 @@ class LowResGCMSExport:
     def get_calibration_stats(self, gcms, id_label):
         """Get statistics about the GC-MS calibration.
 
-        Parameters:
+        Parameters
         ----------
         """
         calibration_parameters = {}
@@ -555,7 +539,7 @@ class LowResGCMSExport:
     def get_data_metadata(self, gcms, id_label, output_path):
         """Get metadata about the GC-MS data.
 
-        Parameters:
+        Parameters
         ----------
         gcms : object
             The low resolution GCMS object.
@@ -564,7 +548,7 @@ class LowResGCMSExport:
         output_path : str
             The output file path.
 
-        Returns:
+        Returns
         -------
         dict
             A dictionary containing the data metadata.
@@ -597,7 +581,7 @@ class LowResGCMSExport:
     def get_parameters_json(self, gcms, id_label, output_path):
         """Get the parameters as a JSON string.
 
-        Parameters:
+        Parameters
         ----------
         gcms : GCMS object
             The low resolution GCMS object.
@@ -606,7 +590,7 @@ class LowResGCMSExport:
         output_path : str
             The output file path.
 
-        Returns:
+        Returns
         -------
         str
             The parameters as a JSON string.
@@ -635,7 +619,7 @@ class LowResGCMSExport:
     def write_settings(self, output_path, gcms, id_label="emsl:"):
         """Write the settings to a JSON file.
 
-        Parameters:
+        Parameters
         ----------
         output_path : str
             The output file path.
@@ -658,7 +642,7 @@ class LowResGCMSExport:
     def get_list_dict_data(self, gcms, include_no_match=True, no_match_inline=False):
         """Get the exported data as a list of dictionaries.
 
-        Parameters:
+        Parameters
         ----------
         gcms : object
             The low resolution GCMS object.
@@ -667,7 +651,7 @@ class LowResGCMSExport:
         no_match_inline : bool, optional
             Whether to include no match data inline. Default is False.
 
-        Returns:
+        Returns
         -------
         list
             The exported data as a list of dictionaries.
@@ -859,7 +843,7 @@ class HighResMassSpectraExport(HighResMassSpecExport):
     def to_pandas(self, write_metadata=True):
         """Export the data to a Pandas DataFrame and save it as a pickle file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file. Default is True.
@@ -890,7 +874,7 @@ class HighResMassSpectraExport(HighResMassSpecExport):
     def to_excel(self, write_metadata=True):
         """Export the data to an Excel file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file. Default is True.
@@ -920,7 +904,7 @@ class HighResMassSpectraExport(HighResMassSpecExport):
     def to_csv(self, write_metadata=True):
         """Export the data to a CSV file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file. Default is True.
@@ -954,7 +938,7 @@ class HighResMassSpectraExport(HighResMassSpecExport):
     def to_parquet(self, write_metadata=True):
         """Export the data to a Parquet file.
 
-        Parameters:
+        Parameters
         ----------
         write_metadata : bool, optional
             Whether to write metadata to the output file. Default is True.
@@ -988,12 +972,12 @@ class HighResMassSpectraExport(HighResMassSpecExport):
     def get_mass_spectra_attrs(self):
         """Get the mass spectra attributes as a JSON string.
 
-        Parameters:
+        Parameters
         ----------
         mass_spectra : object
             The high resolution mass spectra object.
 
-        Returns:
+        Returns
         -------
         str
             The mass spectra attributes as a JSON string.
@@ -2719,13 +2703,6 @@ class LCMSCollectionExport:
         The output file path as a Path object.
     mass_spectra_collection : LCMSCollection
         The LCMS collection object to be exported.
-
-    Methods
-    -------
-    export_to_hdf5(overwrite=False)
-        Export the LCMS collection to an HDF5 file with collection-level data.
-    export_to_parquet(overwrite=False)
-        Export collection-level tabular datasets to Parquet files.
 
     Notes
     -----

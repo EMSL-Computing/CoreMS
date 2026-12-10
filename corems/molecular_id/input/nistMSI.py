@@ -31,14 +31,6 @@ class ReadNistMSI(Thread):
     sqlLite_obj : EI_LowRes_SQLite
         The SQLite object for storing the compound data.
 
-    Methods
-    -------
-    * run().
-        Runs the thread and initializes the SQLite object.
-    * get_sqlLite_obj().
-        Returns the SQLite object.
-    * get_compound_data_dict_list().
-        Parses the NIST MSI file and returns a list of compound data dictionaries.
     """
 
     def __init__(self, file_path, url="sqlite://"):

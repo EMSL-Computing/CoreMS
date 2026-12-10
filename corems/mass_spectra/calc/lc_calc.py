@@ -98,26 +98,6 @@ class LCCalculations:
     -----
     This class is intended to be used as a mixin for the LCMSBase class.
 
-    Methods
-    -------
-    * get_max_eic(eic_data).
-        Returns the maximum EIC value from the given EIC data. A static method.
-    * smooth_tic(tic).
-        Smooths the TIC data using the specified smoothing method and settings.
-    * eic_centroid_detector(rt, eic, max_eic).
-        Performs EIC centroid detection on the given EIC data.
-    * find_nearest_scan(rt).
-        Finds the nearest scan to the given retention time.
-    * get_average_mass_spectrum(scan_list, apex_scan, spectrum_mode="profile", ms_level=1, auto_process=True, use_parser=False, perform_checks=True, polarity=None).
-        Returns an averaged mass spectrum object.
-    * find_mass_features(ms_level=1).
-        Find regions of interest for a given MS level (default is MS1).
-    * integrate_mass_features(drop_if_fail=False, ms_level=1).
-        Integrate mass features of interest and extracts EICs.
-    * find_c13_mass_features().
-        Evaluate mass features and mark likely C13 isotopes.
-    * deconvolute_ms1_mass_features().
-        Deconvolute mass features' ms1 mass spectra.
     """
 
     @staticmethod
@@ -1509,22 +1489,6 @@ class PHCalculations:
     -----
     This class is intended to be used as a mixin for the LCMSBase class.
 
-    Methods
-    -------
-    * sparse_mean_filter(idx, V, radius=[0, 1, 1]).
-        Sparse implementation of a mean filter.
-    * embed_unique_indices(a).
-        Creates an array of indices, sorted by unique element.
-    * sparse_upper_star(idx, V).
-        Sparse implementation of an upper star filtration.
-    * check_if_grid(data).
-        Check if the data is gridded in mz space.
-    * grid_data(data).
-        Grid the data in the mz dimension.
-    * find_mass_features_ph(ms_level=1, grid=True).
-        Find mass features within an LCMSBase object using persistent homology.
-    * cluster_mass_features(drop_children=True).
-        Cluster regions of interest.
     """
 
     @staticmethod
@@ -3996,7 +3960,7 @@ class LCMSCollectionCalculations:
         contain that number of mass features
 
         Parameters
-        -----------
+        ----------
         return_fig : bool, optional
             If True, return the open figure (caller owns lifecycle).
             Default is False.
@@ -4005,7 +3969,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             The figure if ``return_fig`` is True; otherwise None.
 
@@ -4035,7 +3999,7 @@ class LCMSCollectionCalculations:
         density of mass features, NOT INTENSITY
 
         Parameters
-        -----------
+        ----------
         alpha :  float
             Desired transparency for plotted m/z features.  Defaults to 0.75.
         s : float
@@ -4048,7 +4012,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of all the m/z
             features identified in the collection if ``return_fig`` is True;
@@ -4083,7 +4047,7 @@ class LCMSCollectionCalculations:
         with option ('show_all') of leaving the individual m/z features in the figure.
 
         Parameters
-        -----------
+        ----------
         xb :  float
             Desired starting scan time value for the x-axis. Defaults to 0.
         xt : float
@@ -4102,7 +4066,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A scalable figure that overlays the consensus features over all the
             m/z features identified in the collection if ``return_fig`` is True;
@@ -5182,7 +5146,7 @@ class LCMSCollectionCalculations:
         smallest clusters are light gray.
 
         Parameters
-        -----------
+        ----------
         clu :  integer
             A cluster ID that exists in self.mass_features_dataframe
         return_fig : bool, optional
@@ -5193,7 +5157,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of small region
             around a given cluster with the ten largest clusters in the region
@@ -5285,7 +5249,7 @@ class LCMSCollectionCalculations:
         clustering dimension across all clusters
 
         Parameters
-        -----------
+        ----------
         dim_list :  list
             List of strings describing dimensions that can be used in
             clustering. Available list items:
@@ -5308,7 +5272,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying the frequency of outlier occurrences across all
             clusters in the provided measurement dimensions if ``return_fig`` is

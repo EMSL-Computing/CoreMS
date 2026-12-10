@@ -10,7 +10,7 @@ class ClusteringFilter:
     """Class for filtering and clustering mass spectra data using various algorithms.
 
     Attributes
-    -------
+    ----------
     mass_spectrum : MassSpectrum
         Mass spectrum object.
     ms_peaks : list
@@ -31,20 +31,6 @@ class ClusteringFilter:
         If true, initial kernel locations are not locations of all points, but rather the location of the discretized version of points, where points are binned onto a grid whose coarseness corresponds to the bandwidth. Setting this option to True will speed up the algorithm because fewer seeds will be initialized.
     min_peaks_per_class : int
         Minimum number of peaks per class.
-
-    Methods
-    -------
-    * get_mass_error_matrix_data(ms_peaks).
-        Get the mass error matrix data from a list of mass peaks.
-    * get_kendrick_matrix_data(mass_spectrum).
-        Get the Kendrick matrix data from a mass spectrum.
-    * filter_kendrick(mass_spectrum).
-        Filter the mass spectrum data using the Kendrick algorithm.
-    * filter_kendrick_by_index(ms_peak_indexes, mass_spectrum_obj).
-        Filter the mass spectrum data using the Kendrick algorithm based on a list of peak indexes.
-    * remove_assignment_by_mass_error(mass_spectrum).
-        Remove assignments from the mass spectrum based on mass error.
-
 
     """
 

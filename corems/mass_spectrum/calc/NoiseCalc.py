@@ -42,18 +42,6 @@ class NoiseThresholdCalc:
     ----------
     None
 
-    Methods
-    -------
-    * get_noise_threshold(). Get the noise threshold.
-    * cut_mz_domain_noise(). Cut the m/z domain to the noise threshold regions.
-    * get_noise_average(ymincentroid).
-        Get the average noise and standard deviation.
-    * get_abundance_minima_centroid(abun_cut)
-        Get the abundance minima for centroid data.
-    * run_log_noise_threshold_calc().
-        Run the log noise threshold calculation.
-    * run_noise_threshold_calc().
-        Run the noise threshold calculation.
     """
 
     def get_noise_threshold(self) -> Tuple[Tuple[float, float], Tuple[float, float]]:
@@ -287,7 +275,7 @@ class NoiseThresholdCalc:
             A tuple containing the average noise and standard deviation.
 
         Notes
-        --------
+        -----
         Method for estimating the noise based on decimal log of all the data point
 
         Idea is that you calculate a histogram of of the log10(abundance) values.
@@ -301,7 +289,7 @@ class NoiseThresholdCalc:
         See the publication cited above for the derivation of this.
 
         References
-        --------
+        ----------
         1. dx.doi.org/10.1021/ac403278t | Anal. Chem. 2014, 86, 3308−3316
 
         """

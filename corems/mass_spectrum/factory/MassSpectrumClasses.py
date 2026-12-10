@@ -115,9 +115,6 @@ class MassSpecBase(MassSpecCalc, KendrickGrouping):
     _mz_cal_profile : None or MzCalibrationProfile
         The m/z calibration profile of the mass spectrum.
 
-    Methods
-    -------
-    * process_mass_spec(). Main function to process the mass spectrum,
     including calculating the noise threshold, peak picking, and resetting the MSpeak indexes.
 
     See also: MassSpecCentroid(), MassSpecfromFreq(), MassSpecProfile()
@@ -1380,10 +1377,6 @@ class MassSpecProfile(MassSpecBase):
     _mspeaks : list
         A list of mass peaks.
 
-    Methods
-    ----------
-    * process_mass_spec(). Process the mass spectrum.
-
     see also: MassSpecBase(), MassSpecfromFreq(), MassSpecCentroid()
     """
 
@@ -1436,12 +1429,6 @@ class MassSpecfromFreq(MassSpecBase):
     _mspeaks : list
         A list of mass peaks.
     See Also: all the attributes of MassSpecBase class
-
-    Methods
-    ----------
-    * _set_mz_domain().
-        calculates the m_z based on the setting of d_params
-    * process_mass_spec().  Process the mass spectrum.
 
     see also: MassSpecBase(), MassSpecProfile(), MassSpecCentroid()
     """
@@ -1565,13 +1552,6 @@ class MassSpecCentroid(MassSpecBase):
     _mspeaks : list
         A list of mass peaks.
 
-
-    Methods
-    ----------
-    * process_mass_spec().
-        Process the mass spectrum. Overriden from MassSpecBase. Populates the _mspeaks list with MSpeaks class using the centroid data.
-    * __simulate_profile__data__().
-        Simulate profile data based on Gaussian or Lorentzian peak shape. Needs theoretical resolving power calculation and define peak shape, intended for plotting and inspection purposes only.
 
     see also: MassSpecBase(), MassSpecfromFreq(), MassSpecProfile()
     """

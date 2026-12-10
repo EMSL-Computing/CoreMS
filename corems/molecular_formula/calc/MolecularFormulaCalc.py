@@ -57,43 +57,6 @@ class MolecularFormulaCalc:
     _assignment_mass_error : float
         The mass error of the molecular formula.
 
-    Methods
-    -------
-    * _calc_resolving_power_low_pressure(B, T)
-        Calculate the resolving power at low pressure.
-    * _calc_resolving_power_high_pressure(B, T)
-        Calculate the resolving power at high pressure.
-    * _adduct_mz(adduct_atom, ion_charge)
-        Get the m/z value of an adducted ion version of the molecular formula.
-    * _protonated_mz(ion_charge)
-        Get the m/z value of a protonated or deprotonated ion version of the molecular formula.
-    * _radical_mz(ion_charge)
-        Get the m/z value of a radical ion version of the molecular formula.
-    * normalize_ion_type(ion_type)
-        Map alternate LCMS adduct labels onto ``ion_type_dict`` keys.
-    * charge_from_adduct(adduct)
-        Parse integer charge from an LCMS adduct string.
-    * get_ion_formula(neutral_formula, ion_type)
-        Build ion formula string from neutral formula and LCMS adduct / ion type.
-    * precursor_mz_from_formula(neutral_formula, ion_type, charge=None)
-        Calculate precursor m/z from neutral formula and LCMS adduct / ion type.
-    * _neutral_mass()
-        Get the neutral mass of the molecular formula.
-    * _calc_mz()
-        Get the m/z value of the molecular formula.
-    * _calc_assignment_mass_error(method='ppm')
-        Calculate the mass error of the molecular formula.
-    * _calc_mz_confidence(mean=0)
-        Calculate the m/z confidence of the molecular formula.
-    * _calc_isotopologue_confidence()
-        Calculate the isotopologue confidence of the molecular formula.
-    * normalize_distance(dist, dist_range)
-        Normalize the distance value.
-    * subtract_formula(formula_obj, formated=True)
-        Subtract a formula from the current formula object.
-    * _calc_average_mz_score()
-        Calculate the average m/z error score of the molecular formula identification, including the isotopologues.
-
     Notes
     -----
     LCMS adduct helpers use :data:`~corems.encapsulation.constant.ION_TYPE_DICT`
