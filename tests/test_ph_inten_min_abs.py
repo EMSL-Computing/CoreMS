@@ -7,7 +7,23 @@ from corems.encapsulation.factory.processingSetting import (
     LiquidChromatographSetting,
     settings_to_export_dict,
 )
-from corems.mass_spectra.calc.lc_calc import PHCalculations
+from corems.mass_spectra.factory.lc_class import LCMSBase
+
+
+class _StoredScanLCMS(LCMSBase):
+    """LC-MS object without a data file and with a stored scan table."""
+
+    def __init__(self):
+        self._scan_frame = None
+
+    @property
+    def scan_df(self):
+        return self._scan_frame
+
+    @scan_df.setter
+    def scan_df(self, value):
+        self._scan_frame = value
+
 
 # Max intensity is 1000. A relative floor of 0.1 keeps intensity > 100.
 _INTENSITIES = (50.0, 200.0, 1000.0)
@@ -34,7 +50,7 @@ def _target_window():
     }
 
 
-class _ProfileHost(PHCalculations):
+class _ProfileHost(_StoredScanLCMS):
     def __init__(self, abs_floor):
         data, scan_df = _frame()
         self.parameters = LCMSParameters()
@@ -63,7 +79,7 @@ class _ProfileHost(PHCalculations):
         self._record(data_thres)
 
 
-class _CentroidHost(PHCalculations):
+class _CentroidHost(_StoredScanLCMS):
     def __init__(self, abs_floor):
         data, scan_df = _frame()
         self.parameters = LCMSParameters()
