@@ -166,6 +166,22 @@ class SpectralSimilarity:
     n_x_y : int
         Number of common mass values between the experimental and reference mass spectra.
 
+    Methods
+    -------
+    * nan_fill(df, fill_with=0).
+        Fill missing mass values with a given value.
+    * normalize(x, y, norm_func=sum).
+        Normalize the abundance values.
+    * weighted_cosine_correlation(a=0.5, b=1.3, nanfill=1e-10).
+        Calculate the weighted cosine correlation between the experimental and reference mass spectra.
+    * cosine_correlation().
+        Calculate the cosine correlation between the experimental and reference mass spectra.
+    * stein_scott().
+        Calculate the Stein-Scott similarity between the experimental and reference mass spectra.
+    * pearson_correlation().
+        Calculate the Pearson correlation between the experimental and reference mass spectra.
+    * spearman_correlation().
+        Calculate the Spearman correlation between the experimental and reference mass spectra.
     """
 
     def __init__(self, ms_mz_abun_dict, ref_obj, norm_func=sum):

@@ -38,6 +38,14 @@ class MeanResolvingPowerFilter:
     guess_pars (bool): Flag indicating whether to guess the parameters for the Gaussian model.
     return_rps (bool): Flag indicating whether to return the calculated resolving powers, will return the NORMALISED resolving power, the mean, and the standard deviation.
 
+    Methods
+    -------
+    * extract_peaks(): Extracts the peaks from the mass spectrum.
+    * normalise_rps(tmpdf_ms): Normalizes the resolving powers to be independent of m/z.
+    * calculate_distribution(tmpdf_ms): Calculates the distribution of the resolving powers.
+    * create_index_list_to_remove(tmpdf_ms, rps_thresh): Creates an index list of peaks to remove based on the calculated thresholds.
+    * main(): Executes the main filtering process and returns the index list of peaks to remove.
+
     References
     ----------
     1.  Kanawati, B, Bader, TM, Wanczek, K-P, Li, Y, Schmitt-Kopplin, P.

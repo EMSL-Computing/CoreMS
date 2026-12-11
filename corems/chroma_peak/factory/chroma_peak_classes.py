@@ -59,6 +59,9 @@ class ChromaPeakBase:
     * tic_list : list.
         The list of total ion currents within the peak.
 
+    Methods
+    -------
+    * None
     """
 
     def __init__(
@@ -1044,6 +1047,17 @@ class GCPeak(ChromaPeakBase, GCPeakCalculation):
     _ri : float or None
         Retention index of the peak.
 
+    Methods
+    -------
+    * __len__(). Returns the number of compounds associated with the peak.
+    * __getitem__(position).  Returns the compound at the specified position.
+    * remove_compound(compounds_obj). Removes the specified compound from the peak.
+    * clear_compounds(). Removes all compounds from the peak.
+    * add_compound(compounds_dict, spectral_similarity_scores, ri_score=None, similarity_score=None). Adds a compound to the peak with the specified attributes.
+    * ri().  Returns the retention index of the peak.
+    * highest_ss_compound(). Returns the compound with the highest spectral similarity score.
+    * highest_score_compound(). Returns the compound with the highest similarity score.
+    * compound_names(). Returns a list of names of compounds associated with the peak.
     """
 
     def __init__(self, chromatogram_parent, mass_spectrum_obj, indexes):

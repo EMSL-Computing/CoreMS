@@ -74,6 +74,14 @@ class HeteroAtoms(Base):
     carbonHydrogen : relationship
         The relationship to the carbonHydrogen table.
 
+    Methods
+    -------
+    * __repr__()
+        Returns the string representation of the object.
+    * to_dict()
+        Returns the heteroAtoms class as a dictionary.
+    * halogens_count()
+        Returns the number of halogens as a float.
     """
 
     __tablename__ = "heteroAtoms"
@@ -116,6 +124,18 @@ class CarbonHydrogen(Base):
     heteroAtoms : relationship
         The relationship to the heteroAtoms table.
 
+    Methods
+    -------
+    * __repr__()
+        Returns the string representation of the object.
+    * mass()
+        Returns the mass of the carbonHydrogen class as a float.
+    * c()
+        Returns the number of carbon atoms as a float.
+    * h()
+        Returns the number of hydrogen atoms as a float.
+    * dbe()
+        Returns the double bond equivalent as a float.
     """
 
     __tablename__ = "carbonHydrogen"
@@ -184,6 +204,22 @@ class MolecularFormulaLink(Base):
     classe : association_proxy
         The association proxy for the heteroAtoms table.
 
+    Methods
+    -------
+    * __repr__()
+        Returns the string representation of the object.
+    * to_dict()
+        Returns the molecular formula as a dictionary.
+    * formula_string()
+        Returns the molecular formula as a string.
+    * classe_string()
+        Returns the heteroAtoms class as a string.
+    * _adduct_mz(ion_charge, adduct_atom)
+        Returns the m/z of the adduct ion as a float.
+    * _protonated_mz(ion_charge)
+        Returns the m/z of the protonated ion as a float.
+    * _radical_mz(ion_charge)
+        Returns the m/z of the radical ion as a float.
     """
 
     __tablename__ = "molecularformula"
@@ -290,6 +326,38 @@ class MolForm_SQL:
     chunks_count : int
         The number of chunks to use when querying the database.
 
+    Methods
+    -------
+    * __init__(url=None, echo=False)
+        Initializes the database.
+    * __exit__(exc_type, exc_val, exc_tb)
+        Closes the database.
+    * initiate_database(url, database_name)
+        Creates the database.
+    * commit()
+        Commits the session.
+    * init_engine(url)
+        Initializes the SQLAlchemy engine.
+    * __enter__()
+
+    * get_dict_by_classes(classes, ion_type, nominal_mzs, ion_charge, molecular_search_settings, adducts=None)
+        Returns a dictionary of molecular formulas.
+    * check_entry(classe, ion_type, molecular_search_settings)
+        Checks if a molecular formula is in the database.
+    * get_all_classes()
+        Returns a list of all classes in the database.
+    * get_all()
+        Returns a list of all molecular formulas in the database.
+    * delete_entry(row)
+        Deletes a molecular formula from the database.
+    * purge(cls)
+        Deletes all molecular formulas from the database.
+    * clear_data()
+        Clears the database.
+    * close(commit=True)
+        Closes the database.
+    * add_engine_pidguard(engine)
+        Adds multiprocessing guards.
     """
 
     def __init__(self, url=None, echo=False):

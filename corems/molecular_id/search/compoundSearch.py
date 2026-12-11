@@ -28,6 +28,12 @@ class LowResMassSpectralMatch(Thread):
     calibration : bool
         Flag indicating if the match is for calibration.
 
+    Methods
+    -------
+    * metabolite_detector_score(gc_peak, ref_obj, spectral_simi).
+        Calculates the spectral similarity scores and the similarity score for a given GC peak and reference object.
+    * run().
+        Runs the low-resolution mass spectral match.
     """
 
     def __init__(self, gcms_obj, sql_obj=None, calibration=False):

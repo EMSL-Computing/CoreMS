@@ -42,6 +42,12 @@ class MassErrorPrediction(Thread):
     interpolation : str
         The interpolation method for missing data.
 
+    Methods
+    -------
+    * run().
+        Runs the mass error prediction calculation.
+    * get_results().
+        Returns the calculated error distribution dataframe.
     """
 
     def __init__(

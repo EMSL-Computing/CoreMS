@@ -78,6 +78,32 @@ class ThermoBaseClass:
     end_scan : int
         The ending scan number for the Thermo Raw file.
 
+    Methods
+    -------
+    * set_msordertype(scanFilter, mstype: str = 'ms1') -> scanFilter
+        Convert the user-passed MS Type string to a Thermo MSOrderType object.
+    * get_instrument_info() -> dict
+        Get the instrument information from the Thermo Raw file.
+    * get_creation_time() -> datetime.datetime
+        Extract the creation date stamp from the .RAW file and return it as a formatted datetime object.
+    * remove_temp_file()
+        Remove the temporary file if the path is from S3Path.
+    * get_polarity_mode(scan_number: int) -> int
+        Get the polarity mode for the given scan number.
+    * get_filter_for_scan_num(scan_number: int) -> List[str]
+        Get the filter for the given scan number.
+    * check_full_scan(scan_number: int) -> bool
+        Check if the given scan number is a full scan.
+    * get_all_filters() -> Tuple[Dict[int, str], List[str]]
+        Get all scan filters for the Thermo Raw file.
+    * get_scan_header(scan: int) -> Dict[str, Any]
+        Get the full dictionary of scan header metadata for the given scan number.
+    * get_rt_time_from_trace(trace) -> Tuple[List[float], List[float], List[int]]
+        Get the retention time, intensity, and scan number from the given trace.
+    * get_eics(target_mzs: List[float], tic_data: Dict[str, Any], ms_type: str = 'MS !d',
+             peak_detection: bool = True, smooth: bool = True, plot: bool = False,
+             ax: Optional[matplotlib.axes.Axes] = None, legend: bool = False) -> Tuple[Dict[float, EIC_Data], matplotlib.axes.Axes]
+        Get the extracted ion chromatograms (EICs) for the target m/z values.
     """
 
     def __init__(self, file_location):
@@ -1300,6 +1326,19 @@ class ImportMassSpectraThermoMSFileReader(ThermoBaseClass, SpectraParserInterfac
         The name of the instrument used to acquire the data.
     sample_name : str
         The name of the sample being analyzed.
+
+    Methods
+    -------
+    * run(spectra=True).
+        Parses the RAW file and returns a dictionary of mass spectra dataframes and a scan metadata dataframe.
+    * get_mass_spectrum_from_scan(scan_number, polarity, auto_process=True)
+        Parses the RAW file and returns a MassSpecBase object from a single scan.
+    * get_mass_spectra_obj().
+        Parses the RAW file and instantiates a MassSpectraBase object.
+    * get_lcms_obj().
+        Parses the RAW file and instantiates an LCMSBase object.
+    * get_icr_transient_times().
+        Return a list for transient time targets for all scans, or selected scans range
 
     Inherits from ThermoBaseClass and SpectraParserInterface
     """

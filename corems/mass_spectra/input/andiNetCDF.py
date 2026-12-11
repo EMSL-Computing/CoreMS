@@ -52,6 +52,18 @@ class ReadAndiNetCDF(Thread):
     gcms : GCMSBase
             The GCMSBase object for storing mass spectra data.
 
+    Methods
+    -------
+    * polarity().
+            Get the polarity of the ionization.
+    * get_mass_spectrum(mz, abun, rp, d_params).
+            Add a mass spectrum to the GCMSBase object.
+    * run().
+            Populate the GCMSBase object with mass spectra data.
+    * import_mass_spectra(d_params).
+            Import mass spectra data from the AndiNetCDF file.
+    * get_gcms_obj().
+            Get the GCMSBase object.
     """
 
     def __init__(

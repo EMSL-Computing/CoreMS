@@ -22,6 +22,20 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
     ----------
     All Attributes are derivative from the MassSpecBase Class
 
+    Methods
+    -------
+    * check_mspeaks().
+        Check if the mspeaks attribute is populated
+    * sort_by_abundance().
+        Sort the mspeaks by abundance
+    * percentile_assigned(report_error=False).
+        Calculate the percentage of assigned peaks
+    * resolving_power_calc(B, T).
+        Calculate the resolving power
+    * number_average_molecular_weight(profile=False).
+        Calculate the number average molecular weight
+    * weight_average_molecular_weight(profile=False).
+        Calculate the weight average molecular weight
     """
 
     def percentage_assigned(

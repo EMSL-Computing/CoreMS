@@ -42,6 +42,18 @@ class NoiseThresholdCalc:
     ----------
     None
 
+    Methods
+    -------
+    * get_noise_threshold(). Get the noise threshold.
+    * cut_mz_domain_noise(). Cut the m/z domain to the noise threshold regions.
+    * get_noise_average(ymincentroid).
+        Get the average noise and standard deviation.
+    * get_abundance_minima_centroid(abun_cut)
+        Get the abundance minima for centroid data.
+    * run_log_noise_threshold_calc().
+        Run the log noise threshold calculation.
+    * run_noise_threshold_calc().
+        Run the noise threshold calculation.
     """
 
     def get_noise_threshold(self) -> Tuple[Tuple[float, float], Tuple[float, float]]:

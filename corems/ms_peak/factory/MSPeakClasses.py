@@ -37,6 +37,28 @@ class _MSPeak(MSPeakCalculation):
     exp_freq : float, optional
         The experimental frequency of the peak.
 
+    Methods
+    -------
+    * __len__().
+        Returns the number of molecular formulas associated with the peak.
+    * __setitem__(position, molecular_formula_obj).
+        Sets the molecular formula at the specified position.
+    * __getitem__(position) -> MolecularFormula.
+        Returns the molecular formula at the specified position.
+    * change_kendrick_base(kendrick_dict_base).
+        Changes the kendrick base for the peak.
+    * add_molecular_formula(molecular_formula_obj).
+        Adds a molecular formula to the peak.
+    * remove_molecular_formula(mf_obj).
+        Removes a molecular formula from the peak.
+    * clear_molecular_formulas().
+        Clears all molecular formulas associated with the peak.
+    * plot_simulation(sim_type="lorentz", ax=None, color="green", oversample_multiplier=1, delta_rp=0, mz_overlay=1).
+        Plots the simulated peak.
+    * plot(ax=None, color="black", derivative=True, deriv_color='red').
+        Plots the peak.
+    * best_molecular_formula_candidate().
+        Returns the best molecular formula candidate for the peak.
     """
 
     def __init__(

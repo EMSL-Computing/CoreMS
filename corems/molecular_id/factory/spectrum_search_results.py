@@ -52,6 +52,10 @@ class SpectrumSearchResults:
     database_name : str
         The name of the associated database, i.e. "LipidBlast" or "GNPS"
 
+    Methods
+    -------
+    *to_dataframe().
+        Convert the SpectrumSearchResults to a pandas DataFrame
     """
 
     def __init__(

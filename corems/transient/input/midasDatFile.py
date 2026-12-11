@@ -27,6 +27,15 @@ class ReadMidasDatFile:
     transient_data : numpy.ndarray
         The transient data
 
+    Methods
+    -------
+    * read_file().
+        Reads the .dat file and returns the transient data and the parameters
+    * get_transient_data(data_file, d_params).
+        Reads the transient data from the .dat file
+    * parse_parameter(f).
+        Parses the parameters from the .dat file
+
     Raises
     ------
     NotImplementedError

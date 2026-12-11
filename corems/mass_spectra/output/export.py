@@ -58,6 +58,21 @@ class LowResGCMSExport:
     gcms : object
         The low resolution GCMS object.
 
+    Methods
+    -------
+    * get_pandas_df(id_label="corems:"). Get the exported data as a Pandas DataFrame.
+    * get_json(nan=False, id_label="corems:"). Get the exported data as a JSON string.
+    * to_pandas(write_metadata=True, id_label="corems:"). Export the data to a Pandas DataFrame and save it as a pickle file.
+    * to_excel(write_mode='a', write_metadata=True, id_label="corems:"),
+        Export the data to an Excel file.
+    * to_csv(separate_output=False, write_mode="w", write_metadata=True, id_label="corems:").
+        Export the data to a CSV file.
+    * to_parquet(write_metadata=True, id_label="corems:").
+        Export the data to a Parquet file.
+    * to_hdf(id_label="corems:").
+        Export the data to an HDF5 file.
+    * get_data_stats(gcms).
+        Get statistics about the GCMS data.
     """
 
     def __init__(self, out_file_path, gcms):
@@ -2703,6 +2718,13 @@ class LCMSCollectionExport:
         The output file path as a Path object.
     mass_spectra_collection : LCMSCollection
         The LCMS collection object to be exported.
+
+    Methods
+    -------
+    export_to_hdf5(overwrite=False)
+        Export the LCMS collection to an HDF5 file with collection-level data.
+    export_to_parquet(overwrite=False)
+        Export collection-level tabular datasets to Parquet files.
 
     Notes
     -----

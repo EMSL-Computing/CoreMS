@@ -51,6 +51,14 @@ class MassListBaseClass:
     delimiter : str
         The delimiter used to read text-based files.
 
+    Methods
+    -------
+    * set_parameter_from_toml(parameters_path). Sets the data input settings from a TOML file.
+    * set_parameter_from_json(parameters_path). Sets the data input settings from a JSON file.
+    * get_dataframe(). Reads the file and returns the data as a pandas DataFrame.
+    * load_settings(mass_spec_obj, output_parameters). Loads the settings for the mass spectrum.
+    * get_output_parameters(polarity, scan_index=0). Returns the output parameters for the mass spectrum.
+    * clean_data_frame(dataframe). Cleans the data frame by removing columns that are not in the expected columns set.
     """
 
     def __init__(

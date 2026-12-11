@@ -100,6 +100,40 @@ class MolecularCombinations:
     even_ch_dbe : list
         A list of even carbon and hydrogen atom double bond equivalents.
 
+    Methods
+    -------
+    * cProfile_worker(args)
+        A cProfile worker for the get_mol_formulas function.
+    * check_database_get_class_list(molecular_search_settings)
+        Checks if the database has all the classes, if not create the missing classes.
+    * get_carbonsHydrogens(settings, odd_even)
+        Retrieves carbon and hydrogen atoms from the molecular lookup table based on user-defined settings.
+    * add_carbonsHydrogens(settings, existing_classes_objs)
+        Adds carbon and hydrogen atoms to the molecular lookup table based on user-defined settings.
+    * runworker(molecular_search_settings)
+        Runs the molecular formula lookup table worker.
+    * get_classes_in_order(molecular_search_settings)
+        Gets the classes in order.
+    * sort_classes(atoms_in_order, combination_dict)
+        Sorts the classes in order.
+    * get_fixed_initial_number_of_hydrogen(min_h, odd_even)
+        Gets the fixed initial number of hydrogen atoms.
+    * calc_mz(datadict, class_mass=0)
+        Calculates the mass-to-charge ratio (m/z) of a molecular formula.
+    * calc_dbe_class(datadict)
+        Calculates the double bond equivalent (DBE) of a molecular formula.
+    * populate_combinations(classe_tuple, settings)
+        Populates the combinations.
+    * get_or_add(SomeClass, kw)
+        Gets or adds a class.
+    * get_mol_formulas(odd_even_tag, classe_tuple, settings)
+        Gets the molecular formulas.
+    * get_h_odd_or_even(class_dict)
+        Gets the hydrogen odd or even.
+    * get_total_halogen_atoms(class_dict)
+        Gets the total number of halogen atoms.
+    * get_total_hetero_valence(class_dict)
+        Gets the total valence of heteroatoms other than N, F, Cl, and Br
     """
 
     def __init__(self, sql_db=None):

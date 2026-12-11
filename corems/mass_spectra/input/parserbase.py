@@ -8,6 +8,19 @@ class SpectraParserInterface(ABC):
     """
     Interface for parsing mass spectra data into MassSpectraBase objects.
 
+    Methods
+    -------
+    * load().
+        Load mass spectra data.
+    * run().
+        Parse mass spectra data.
+    * get_mass_spectra_obj().
+        Return MassSpectraBase object with several attributes populated
+    * get_mass_spectrum_from_scan(scan_number).
+        Return MassSpecBase data object from scan number.
+    * get_scans_in_time_range(time_range).
+        Return scan numbers within specified retention time range(s).
+
     Notes
     -----
     This is an abstract class and should not be instantiated directly.

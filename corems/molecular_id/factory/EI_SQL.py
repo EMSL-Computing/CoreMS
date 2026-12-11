@@ -347,6 +347,40 @@ class EI_LowRes_SQLite:
     session : sqlalchemy.orm.Session
         The SQLAlchemy session for executing database operations.
 
+    Methods
+    -------
+    * __init__(self, url='sqlite://').
+        Initializes the EI_LowRes_SQLite object.
+    * __exit__(self, exc_type, exc_val, exc_tb).
+        Closes the database connection.
+    * init_engine(self, url).
+        Initializes the SQLAlchemy engine.
+    * __enter__(self).
+        Returns the EI_LowRes_SQLite object.
+    * add_compound_list(self, data_dict_list).
+        Adds a list of compounds to the database.
+    * add_compound(self, data_dict).
+        Adds a single compound to the database.
+    * commit(self).
+        Commits the changes to the database.
+    * row_to_dict(self, row).
+        Converts a database row to a dictionary.
+    * get_all(self).
+        Retrieves all compounds from the database.
+    * query_min_max_rt(self, min_max_rt).
+        Queries compounds based on retention time range.
+    * query_min_max_ri(self, min_max_ri).
+        Queries compounds based on RI range.
+    * query_names_and_rt(self, min_max_rt, compound_names).
+        Queries compounds based on compound names and retention time range.
+    * query_min_max_ri_and_rt(self, min_max_ri, min_max_rt).
+        Queries compounds based on RI range and retention time range.
+    * delete_compound(self, compound).
+        Deletes a compound from the database.
+    * purge(self).
+        Deletes all compounds from the database table.
+    * clear_data(self).
+        Clears all tables in the database.
     """
 
     def __init__(self, url="sqlite://"):

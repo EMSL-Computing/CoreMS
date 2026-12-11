@@ -38,6 +38,10 @@ class MolecularFormulaLinkProxy:
     formula_dict : dict
         molecular formula dictionary
 
+    Methods
+    -------
+    * to_dict().
+        return molecular formula dictionary
     """
 
     def __init__(self, molecular_formula, mz):
@@ -67,6 +71,20 @@ class ImportMassListRef:  # Thread
     ref_file_location : str
         path to the reference file
 
+    Methods
+    -------
+    * molecular_formula_ref(mz, molecular_formula).
+        Return MolecularFormulaLinkProxy object
+    * from_lcms_lib_file(ion_charge, ion_types).
+        Unsupported stub; raises NotImplementedError
+    * from_bruker_ref_file().
+        Return List[MolecularFormula] from Bruker reference file
+    * from_corems_ref_file(delimiter).
+        Return List[MolecularFormula] from CoreMS reference file
+    * split(delimiters, string, maxsplit).
+        Splits a string using a list of delimiters.
+    * mformula_s_to_dict(s_mformulatring, iontype).
+        Converts a molecular formula string to a dict
     """
 
     def __init__(self, ref_file_location):

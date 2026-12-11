@@ -60,6 +60,10 @@ class GCMSBase(GC_Calculations, MassDeconvolution):
     _processed_tic : list
         List of processed total ion chromatogram values.
 
+    Methods
+    -------
+    * process_chromatogram(plot_res=False). Process the chromatogram.
+    * plot_gc_peaks(ax=None, color='red'). Plot the GC peaks.
     """
 
     def __init__(

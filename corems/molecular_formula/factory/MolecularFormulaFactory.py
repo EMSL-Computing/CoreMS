@@ -92,6 +92,20 @@ class MolecularFormulaBase(MolecularFormulaCalc):
     class_dict : dict
         The class dictionary.
 
+    Methods
+    -------
+    * change_kendrick_base(kendrick_dict_base).
+        Change the Kendrick base.
+    * isotopologues(min_abundance, current_mono_abundance, dynamic_range).
+        Calculate the isotopologues.
+    * atoms_qnt(atom).
+        Get the atom quantity.
+    * atoms_symbol(atom).
+        Get the atom symbol without the mass number.
+    * to_dict().
+        Get the molecular formula as a dictionary.
+    * to_list().
+        Get the molecular formula as a list.
     """
 
     def __init__(

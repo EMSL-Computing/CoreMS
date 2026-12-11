@@ -52,6 +52,48 @@ class MSPeakCalculation:
     resolving_power : float
         The resolving power of the peak.
 
+    Methods
+    -------
+    * _calc_kmd(dict_base).
+        Calculate the Kendrick Mass Defect (KMD) and Kendrick Mass (KM) for a given base formula.
+    * calc_area().
+        Calculate the peak area using numpy's trapezoidal fit.
+    * fit_peak(mz_extend=6, delta_rp=0, model='Gaussian').
+        Perform lineshape analysis on a peak using lmfit module.
+    * voigt_pso(w, r, yoff, width, loc, a).
+        Calculate the Voigt function for particle swarm optimization (PSO) fitting.
+    * objective_pso(x, w, u).
+        Calculate the objective function for PSO fitting.
+    * minimize_pso(lower, upper, w, u).
+        Minimize the objective function using the particle swarm optimization algorithm.
+    * fit_peak_pso(mz_extend=6, upsample_multiplier=5).
+        Perform lineshape analysis on a peak using particle swarm optimization (PSO) fitting.
+    * voigt(oversample_multiplier=1, delta_rp=0, mz_overlay=1).
+        [Legacy] Perform voigt lineshape analysis on a peak.
+    * pseudovoigt(oversample_multiplier=1, delta_rp=0, mz_overlay=1, fraction=0.5).
+        [Legacy] Perform pseudovoigt lineshape analysis on a peak.
+    * lorentz(oversample_multiplier=1, delta_rp=0, mz_overlay=1).
+        [Legacy] Perform lorentz lineshape analysis on a peak.
+    * gaussian(oversample_multiplier=1, delta_rp=0, mz_overlay=1).
+        [Legacy] Perform gaussian lineshape analysis on a peak.
+    * get_mz_domain(oversample_multiplier, mz_overlay).
+        [Legacy] Resample/interpolate datapoints for lineshape analysis.
+    * number_possible_assignments().
+        Return the number of possible molecular formula assignments for the peak.
+    * molecular_formula_lowest_error().
+        Return the molecular formula with the smallest absolute mz error.
+    * molecular_formula_highest_prob_score().
+        Return the molecular formula with the highest confidence score.
+    * molecular_formula_earth_filter(lowest_error=True).
+        Filter molecular formula using the 'Earth' filter.
+    * molecular_formula_water_filter(lowest_error=True).
+        Filter molecular formula using the 'Water' filter.
+    * molecular_formula_air_filter(lowest_error=True).
+        Filter molecular formula using the 'Air' filter.
+    * cia_score_S_P_error().
+        Compound Identification Algorithm SP Error - Assignment Filter.
+    * cia_score_N_S_P_error().
+        Compound Identification Algorithm NSP Error - Assignment Filter.
     """
 
     def _calc_kmd(self, dict_base):

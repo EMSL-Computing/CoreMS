@@ -108,37 +108,37 @@ def _heading_problems(path, lines):
                         f"underline for {heading!r} is {len(dashes)} "
                         f"not {len(heading)}"
                     )
-        if isinstance(node, ast.ClassDef):
-            problems.extend(_methods_catalog_problems(path, value.lineno, span))
     return problems
 
 
-def _is_catalog_entry(text):
-    if re.match(r"\*\s*[A-Za-z_]\w*", text):
-        return True
-    return bool(re.match(r"[A-Za-z_]\w*\s*\(", text))
+def _class_docstring(path, class_name):
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return ast.get_docstring(node) or ""
+    raise AssertionError(f"{class_name} not found in {path}")
 
 
-def _methods_catalog_problems(path, start_line, span):
-    problems = []
-    for offset, line in enumerate(span):
-        if line.strip() != "Methods":
-            continue
-        nxt_i = _next_nonempty(span, offset + 1)
-        if nxt_i is None or not _is_dashes(span[nxt_i].strip()):
-            continue
-        for body in span[nxt_i + 1 :]:
-            text = body.strip()
-            if not text:
-                continue
-            if _heading_name(text):
-                break
-            if _is_catalog_entry(text):
-                problems.append(
-                    f"{path}:{start_line + offset}: Methods catalog still lists {text[:80]!r}"
-                )
-                break
-    return problems
+def test_class_methods_sections_stay():
+    """Class Methods lists are rendered as their own section in the API docs."""
+    expected = {
+        PACKAGE / "chroma_peak" / "factory" / "chroma_peak_classes.py": (
+            "GCPeak",
+            "__len__",
+        ),
+        PACKAGE / "mass_spectra" / "input" / "rawFileReader.py": (
+            "ThermoBaseClass",
+            "set_msordertype",
+        ),
+        PACKAGE / "mass_spectra" / "factory" / "lc_class.py": (
+            "MassSpectraBase",
+            "add_mass_spectra",
+        ),
+    }
+    for path, (class_name, entry) in expected.items():
+        doc = _class_docstring(path, class_name)
+        assert "\nMethods\n-------\n" in doc
+        assert entry in doc
 
 
 def test_numpy_section_headings():

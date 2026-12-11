@@ -120,6 +120,12 @@ class MassSpectraBase:
         A dictionary of unprocssed mass spectra data, as an (optional) intermediate data product for peak picking.
         Key is ms_level, and value is dataframe with columns for scan number, m/z, and intensity. Default is None.
 
+    Methods
+    -------
+    * add_mass_spectra(scan_list, spectrum_mode: str = 'profile', use_parser = True, auto_process=True).
+        Add mass spectra (or singlel mass spectrum) to _ms slot, from a list of scans
+    * get_time_of_scan_id(scan).
+        Returns the scan time for the specified scan number.
     """
 
     def __init__(
@@ -577,6 +583,31 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         A dictionary containing spectral search results for the dataset.
         Key is scan number : precursor mz. Initialized as an empty dictionary.
 
+    Methods
+    -------
+    * get_parameters_json().
+        Returns the parameters used for the LC-MS analysis in JSON format.
+    * add_associated_ms2_dda(add_to_lcmsobj=True, auto_process=True, use_parser=True)
+        Adds which MS2 scans are associated with each mass feature to the
+        mass_features dictionary and optionally adds the MS2 spectra to the _ms dictionary.
+    * add_associated_ms1(add_to_lcmsobj=True, auto_process=True, use_parser=True)
+        Adds the MS1 spectra associated with each mass feature to the
+        mass_features dictionary and adds the MS1 spectra to the _ms dictionary.
+    * mass_features_to_df()
+        Returns a pandas dataframe summarizing the mass features in the dataset.
+    * to_mgf(out_file_path, feature_ids=None, ...)
+        Export mass features to a SIRIUS-compatible MGF file.
+    * set_tic_list_from_data(overwrite=False)
+        Sets the TIC list from the mass spectrum objects within the _ms dictionary.
+    * set_retention_time_from_data(overwrite=False)
+        Sets the retention time list from the data in the _ms dictionary.
+    * set_scans_number_from_data(overwrite=False)
+        Sets the scan number list from the data in the _ms dictionary.
+    * plot_composite_mz_features(binsize = 1e-4, ph_int_min_thresh = 0.001, mf_plot = True, ms2_plot = True, return_fig = False, path = None)
+        Generates plot of M/Z features comparing scan time vs M/Z value
+    * search_for_targeted_mass_feature(ms1df: pd.DataFrame, sample: pd.Series, tol_flag = 0)
+        Searches for mass features in specific M/Z and scan time windows that
+        were missed by the persistent homology search
     """
 
     def __init__(
@@ -1998,6 +2029,9 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     Attributes
     ----------
+
+    Methods
+    -------
 
     Notes
     -----

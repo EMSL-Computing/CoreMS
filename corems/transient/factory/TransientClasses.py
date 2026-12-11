@@ -58,6 +58,28 @@ class Transient(TransientCalculations):
         Array with the transient data
 
 
+    Methods
+    -------
+    * get_frequency_domain(plot_result=True).
+        Get the frequency domain and magnitude from the transient data
+    * get_mass_spectrum(auto_process=True, plot_result=True, keep_profile=True).
+        Get the mass spectrum from the transient data
+    * set_processing_parameter(apodization_method, number_of_truncations, number_of_zero_fills).
+        Set the processing parameters
+    * scale_plot_size(factor=1.5).
+        Scale the plot size by a factor
+    * plot_transient(ax=None, c='k').
+        Plot the transient data
+    * plot_zerofilled_transient(ax=None, c='k').
+        Plot the transient data with zero fill
+    * plot_apodized_transient(ax=None, c='k').
+        Plot the transient data with apodization
+    * plot_frequency_domain(ax=None, c='k').
+        Plot the frequency domain and magnitude
+    * set_parameter_from_toml(parameters_path).
+        Set the processing parameters from a toml file
+    * set_parameter_from_json(parameters_path).
+        Set the processing parameters from a json file
     """
 
     def __init__(self, data, d_params):
