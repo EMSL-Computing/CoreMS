@@ -121,24 +121,38 @@ def _class_docstring(path, class_name):
 
 def test_class_methods_sections_stay():
     """Class Methods lists are rendered as their own section in the API docs."""
-    expected = {
-        PACKAGE / "chroma_peak" / "factory" / "chroma_peak_classes.py": (
+    expected = [
+        (
+            PACKAGE / "chroma_peak" / "factory" / "chroma_peak_classes.py",
             "GCPeak",
             "__len__",
         ),
-        PACKAGE / "mass_spectra" / "input" / "rawFileReader.py": (
+        (
+            PACKAGE / "mass_spectra" / "input" / "rawFileReader.py",
             "ThermoBaseClass",
             "set_msordertype",
         ),
-        PACKAGE / "mass_spectra" / "factory" / "lc_class.py": (
+        (
+            PACKAGE / "mass_spectra" / "factory" / "lc_class.py",
             "MassSpectraBase",
             "add_mass_spectra",
         ),
-    }
-    for path, (class_name, entry) in expected.items():
+        (
+            PACKAGE / "mass_spectra" / "factory" / "lc_class.py",
+            "LCMSCollection",
+            "plot_tics",
+        ),
+    ]
+    for path, class_name, entry in expected:
         doc = _class_docstring(path, class_name)
         assert "\nMethods\n-------\n" in doc
         assert entry in doc
+    collection = _class_docstring(
+        PACKAGE / "mass_spectra" / "factory" / "lc_class.py",
+        "LCMSCollection",
+    )
+    assert "collection_location" in collection
+    assert "TODO" not in collection
 
 
 def test_numpy_section_headings():

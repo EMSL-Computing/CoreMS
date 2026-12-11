@@ -2021,25 +2021,104 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
 
 class LCMSCollection(LCMSCollectionCalculations):
     """A class representing a collection of liquid chromatography-mass spectrometry (LC-MS) runs.
-    These runs can be from the same or different samples, but must be from the same instrument and have the same parameters
-    for the initial processing steps.  The LCMS objects are stored in an ordered dictionary with the sample name as the key.
+
+    These runs can be from the same or different samples, but must be from the
+    same instrument and have the same parameters for the initial processing
+    steps. The LCMS objects are stored in an ordered dictionary with the
+    sample name as the key.
 
     Parameters
     ----------
+    collection_location : str or pathlib.Path
+        Folder that holds one processed ``.corems`` directory per sample.
+    manifest : dict
+        Sample metadata keyed by sample name. Each value has ``batch`` and
+        ``order``. A parser may also set ``collection_id`` and ``center``.
+    collection_parser : object, optional
+        Parser that created the collection. Default is None.
 
     Attributes
     ----------
+    _lcms : dict
+        LC-MS data objects keyed by sample name.
+    parameters : LCMSCollectionParameters
+        Settings used by collection methods.
+    mass_features_dataframe : pandas.DataFrame or None
+        Mass features from every sample, indexed by ``coll_mf_id``.
+    induced_mass_features_dataframe : pandas.DataFrame or None
+        Gap-filled mass features, indexed by ``coll_mf_id``.
+    cluster_summary_dataframe : pandas.DataFrame or None
+        One row of summary statistics per consensus cluster.
+    feature_group_dataframe : pandas.DataFrame or None
+        Isotope and singly charged adduct labels for consensus features.
+        None until grouping is run.
+    samples : list of str
+        Sample names ordered by ``batch``, then by ``order``.
+    manifest : dict
+        The manifest mapping passed at construction.
+    manifest_dataframe : pandas.DataFrame
+        Manifest with sample names as the index.
+    raw_files : list
+        Original raw-file path for each sample, in sample order.
+    rt_alignments : dict or None
+        Aligned retention times keyed by sample index. None before alignment.
+    cluster_feature_dictionary : dict
+        Cluster id to the collection mass-feature ids in that cluster.
+    rt_aligned : bool
+        True after retention times have been aligned.
+    rt_alignment_attempted : bool
+        True after an alignment attempt.
+    missing_mass_features_searched : bool
+        True after a search for consensus features missing from some samples.
+    isotopes_dropped : bool
+        True after isotopologues were removed from the combined feature table.
+    raw_files_relocated : bool
+        True after raw-file paths were rewritten.
 
     Methods
     -------
+    * __len__(). Returns the number of samples.
+    * __getitem__(index). Returns the LC-MS data object for that sample index.
+    * plot_tics(...). Plots the total ion chromatogram of every sample.
+    * plot_alignments(...). Plots the retention-time correction of every sample.
+    * load_raw_data(sample_idx, ...). Loads unprocessed spectra for one sample.
+    * drop_raw_data(sample_idx, ...). Drops unprocessed spectra for one sample.
+    * update_raw_file_locations(new_raw_folder). Points each sample at a moved raw file.
+    * collection_pivot_table(...). Builds a cluster-by-sample table of one attribute.
+    * cluster_representatives_table(). Returns one representative feature per cluster.
+    * to_mgf(...). Writes representative consensus features to an MGF file.
+    * feature_annotations_table(...). Builds an annotation table across samples.
+    * get_eics_for_cluster(cluster_id). Returns loaded extracted ion chromatograms for one cluster.
+    * align_lcms_objects(...). Aligns retention times across the collection.
+    * add_consensus_mass_features(). Clusters aligned features that match across samples.
+    * group_consensus_features(). Groups consensus features into isotope and adduct families.
+    * fill_missing_cluster_features(). Searches samples that are missing a consensus feature.
+    * process_samples_pipeline(...). Runs a pipeline of operations on every sample.
+    * process_consensus_features(...). Runs consensus processing in one pass.
 
     Notes
     -----
-    This class is not intended to be instantiated directly, but rather instantiated using a parser object and then interacted with.
-    #TODO KRH: add docstrings
+    This class is not intended to be instantiated directly, but rather
+    instantiated using a parser object and then interacted with. Alignment,
+    consensus, and gap-fill methods are defined on
+    ``LCMSCollectionCalculations``.
     """
 
     def __init__(self, collection_location, manifest, collection_parser=None):
+        """Create an empty collection.
+
+        The parser fills ``_lcms`` after construction.
+
+        Parameters
+        ----------
+        collection_location : str or pathlib.Path
+            Folder that holds one processed ``.corems`` directory per sample.
+        manifest : dict
+            Sample metadata keyed by sample name. Each value has ``batch`` and
+            ``order``. A parser may also set ``collection_id`` and ``center``.
+        collection_parser : object, optional
+            Parser that created the collection. Default is None.
+        """
         self.collection_location = collection_location
         self._manifest_dict = manifest
         self.collection_parser = collection_parser
@@ -2072,6 +2151,18 @@ class LCMSCollection(LCMSCollectionCalculations):
         self._lcms = {k: self._lcms[k] for k in ordered_samples}
 
     def __getitem__(self, index):
+        """Return the LC-MS data object at a sample index.
+
+        Parameters
+        ----------
+        index : int
+            Position in ``samples``. A floating-point value is truncated.
+
+        Returns
+        -------
+        LCMSBase
+            The sample at that position.
+        """
         if isinstance(index, (float, np.floating, np.ndarray)):
             index = int(index)
         elif isinstance(index, np.integer):
@@ -2081,6 +2172,7 @@ class LCMSCollection(LCMSCollectionCalculations):
         return self._lcms[samp_name]
 
     def __len__(self):
+        """Return the number of samples in the collection."""
         return len(self.samples)
 
     def _prepare_lcms_mass_features_for_combination(
@@ -3198,11 +3290,37 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     @property
     def mass_features_dataframe(self):
+        """Combined mass features for every sample.
+
+        Builds the table on first access. When isotopologue dropping is
+        enabled, that filter runs here. Aligned retention time is added when
+        every sample has it.
+
+        Returns
+        -------
+        pandas.DataFrame or None
+            Features indexed by ``coll_mf_id``. None when the collection has
+            no mass features.
+        """
         self._check_mass_features_df()
         return self._combined_mass_features
 
     @mass_features_dataframe.setter
     def mass_features_dataframe(self, df):
+        """Replace the combined mass-feature table.
+
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            Table indexed by unique ``coll_mf_id`` values. Required columns
+            are ``sample_name``, ``sample_id``, ``mz``, and ``scan_time``.
+
+        Raises
+        ------
+        ValueError
+            If a required column is missing, the index name is not
+            ``coll_mf_id``, or an index value is repeated.
+        """
         # Check that the dataframe has the expected columns
         expected_cols = ["sample_name", "sample_id", "mz", "scan_time"]
         if not all([col in df.columns for col in expected_cols]):
@@ -3219,6 +3337,14 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     @property
     def induced_mass_features_dataframe(self):
+        """Combined gap-filled mass features for every sample.
+
+        Returns
+        -------
+        pandas.DataFrame or None
+            Induced features indexed by ``coll_mf_id``. None when gap-fill
+            has not created any.
+        """
         self._check_mass_features_df(induced_features=True)
         if (
             self._combined_induced_mass_features is not None
@@ -3231,6 +3357,20 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     @induced_mass_features_dataframe.setter
     def induced_mass_features_dataframe(self, df):
+        """Replace the combined gap-filled mass-feature table.
+
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            Table indexed by unique ``coll_mf_id`` values. Required columns
+            are ``sample_name``, ``sample_id``, ``mz``, and ``scan_time``.
+
+        Raises
+        ------
+        ValueError
+            If a required column is missing, the index name is not
+            ``coll_mf_id``, or an index value is repeated.
+        """
         # Check that the dataframe has the expected columns
         expected_cols = ["sample_name", "sample_id", "mz", "scan_time"]
         if not all([col in df.columns for col in expected_cols]):
@@ -3247,10 +3387,23 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     @property
     def cluster_summary_dataframe(self):
+        """Summary statistics for each consensus cluster.
+
+        Returns
+        -------
+        pandas.DataFrame or None
+            One row per cluster. None when the collection has no mass features.
+        """
         return self.summarize_clusters()
 
     @property
     def samples(self):
+        """Sample names ordered by batch, then by order in the manifest.
+
+        Returns
+        -------
+        list of str
+        """
         manifest_df = self.manifest_dataframe
         # order by batch, then by order
         manifest_df = manifest_df.sort_values(by=["batch", "order"])
@@ -3258,10 +3411,22 @@ class LCMSCollection(LCMSCollectionCalculations):
 
     @property
     def manifest(self):
+        """Sample metadata keyed by sample name.
+
+        Returns
+        -------
+        dict
+        """
         return self._manifest_dict
 
     @property
     def manifest_dataframe(self):
+        """Manifest as a table with sample names as the index.
+
+        Returns
+        -------
+        pandas.DataFrame
+        """
         return pd.DataFrame(self._manifest_dict).T
 
     @property
