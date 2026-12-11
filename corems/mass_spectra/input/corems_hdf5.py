@@ -273,7 +273,6 @@ class ReadCoreMSHDFMassSpectra(
     * get_lcms_obj().
         Return LCMSBase object, populating the majority of the attributes on the
         LCMS object from the HDF5 file
-
     """
 
     def __init__(self, file_location: str):
@@ -359,7 +358,7 @@ class ReadCoreMSHDFMassSpectra(
         return mass_spectra_list
 
     def load(self) -> None:
-        """ """
+        """Placeholder method to meet the requirements of the SpectraParserInterface."""
         pass
 
     def get_ms_raw(

@@ -2,7 +2,6 @@ import gc
 import warnings
 
 from numpy import (
-    arange,
     blackman,
     ceil,
     fft,
@@ -72,7 +71,6 @@ class TransientCalculations(object):
         Perform magnitude mode FT of the transient
     * correct_dc_offset().
         [Not Yet Implemented] Correct the DC offset of the transient
-
     """
 
     def cal_transient_time(self):
@@ -219,27 +217,20 @@ class TransientCalculations(object):
         Parameters
         ----------
         number_data_points : int
-            The number of data points of the transient
+            The number of time-domain points passed to ``fft.rfft``
+            (the zero-filled transient length)
 
         Returns
         -------
         numpy.ndarray
-            The frequency domain of the transient (Hz)
+            The frequency axis of the rfft output (Hz), with
+            ``number_data_points // 2 + 1`` points spaced
+            ``bandwidth / (number_data_points / 2)``.
 
 
         """
 
-        qntpoints = arange(0, (number_data_points))
-
-        factor_distancy = (self.bandwidth) / (number_data_points)
-
-        frequency_domain = qntpoints * factor_distancy
-
-        del qntpoints
-        del factor_distancy
-        gc.collect()
-
-        return frequency_domain
+        return fft.rfftfreq(number_data_points, d=1 / (2 * self.bandwidth))
 
     def cut_freq_domain(self, freqdomain_X, freqdomain_Y):
         """Cut the frequency domain of the transient
@@ -335,9 +326,7 @@ class TransientCalculations(object):
 
         A = A[0:Max_index]
 
-        datapoints = len(A)
-
-        freqdomain_X = self.calculate_frequency_domain(datapoints)
+        freqdomain_X = self.calculate_frequency_domain(len(transient))[: len(A)]
 
         magnitude_Y = sqrt((power(A.real, 2)) + (power(A.imag, 2)))
 

@@ -56,7 +56,6 @@ class SpectrumSearchResults:
     -------
     *to_dataframe().
         Convert the SpectrumSearchResults to a pandas DataFrame
-
     """
 
     def __init__(

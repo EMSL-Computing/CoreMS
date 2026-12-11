@@ -10,7 +10,7 @@ class ClusteringFilter:
     """Class for filtering and clustering mass spectra data using various algorithms.
 
     Attributes
-    -------
+    ----------
     mass_spectrum : MassSpectrum
         Mass spectrum object.
     ms_peaks : list
@@ -44,8 +44,6 @@ class ClusteringFilter:
         Filter the mass spectrum data using the Kendrick algorithm based on a list of peak indexes.
     * remove_assignment_by_mass_error(mass_spectrum).
         Remove assignments from the mass spectrum based on mass error.
-
-
     """
 
     def get_mass_error_matrix_data(self, ms_peaks):

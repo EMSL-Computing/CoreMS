@@ -295,6 +295,14 @@ class LiquidChromatographSetting:
     implemented_peak_picking_methods : tuple, optional
         Peak picking methods that can be implemented.
         Default is ('by_format', 'persistent homology', 'centroided_persistent_homology').
+    peak_picking_time_range : tuple of float or None, optional
+        Inclusive retention-time window for untargeted peak picking, in minutes,
+        ``(start, end)``. ``None`` uses the whole run. Either bound may be
+        ``None`` or infinite to leave that side open. Peak picking includes
+        one scan at the same MS level on each side of the window, then drops
+        features whose apex is outside the window. Targeted search ignores
+        this window. Loaded spectra and the scan table are left unchanged.
+        Default is None.
     ph_smooth_it : int, optional
         Number of iterations to use for smoothing prior to finding mass features.
         Used only for "persistent homology" peak picking method.
@@ -433,6 +441,7 @@ class LiquidChromatographSetting:
 
     # Parameters used for 2D peak picking
     peak_picking_method: str = "by_format"
+    peak_picking_time_range: tuple | None = None
     implemented_peak_picking_methods: tuple = (
         "by_format",
         "persistent homology",

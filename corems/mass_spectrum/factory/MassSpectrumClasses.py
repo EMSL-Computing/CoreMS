@@ -118,6 +118,7 @@ class MassSpecBase(MassSpecCalc, KendrickGrouping):
     Methods
     -------
     * process_mass_spec(). Main function to process the mass spectrum,
+
     including calculating the noise threshold, peak picking, and resetting the MSpeak indexes.
 
     See also: MassSpecCentroid(), MassSpecfromFreq(), MassSpecProfile()
@@ -1061,25 +1062,29 @@ class MassSpecBase(MassSpecCalc, KendrickGrouping):
         # return indexes
 
     def _set_nominal_masses_start_final_indexes(self):
-        """Set the start and final indexes of the MSpeaks objects for all nominal masses."""
+        """Set the start and final indexes of the MSpeaks objects for all nominal masses.
+
+        For each nominal mass present, (first, last) are the first and last peak
+        positions whose m/z lies in [nominal - 0.1, nominal + 1.1], as
+        ``get_nominal_mass_indexes`` gives them; computed on an m/z array instead of
+        scanning every peak for every nominal mass.
+        """
         dict_nominal_masses_indexes = {}
 
         all_nominal_masses = set(i.nominal_mz_exp for i in self.mspeaks)
 
+        mz = np.array([peak.mz_exp for peak in self.mspeaks], dtype=float)
+        overlay = 0.1  # get_nominal_mass_indexes default
         for nominal_mass in all_nominal_masses:
-            # indexes = self.get_nominal_mass_indexes(nominal_mass)
-            # Convert the iterator to a list to avoid multiple calls
-            indexes = list(self.get_nominal_mass_indexes(nominal_mass))
+            min_mz_to_look = nominal_mass - overlay
+            max_mz_to_look = nominal_mass + 1 + overlay
+            hits = np.flatnonzero((min_mz_to_look <= mz) & (mz <= max_mz_to_look))
 
-            # If the list is not empty, find the first and last; otherwise, set None
-            if indexes:
-                first, last = indexes[0], indexes[-1]
+            # If there are hits, take the first and last; otherwise, set None
+            if hits.size:
+                first, last = int(hits[0]), int(hits[-1])
             else:
                 first = last = None
-            # defaultvalue = None
-            # first = last = next(indexes, defaultvalue)
-            # for last in indexes:
-            #    pass
 
             dict_nominal_masses_indexes[nominal_mass] = (first, last)
 
@@ -1377,7 +1382,7 @@ class MassSpecProfile(MassSpecBase):
         A list of mass peaks.
 
     Methods
-    ----------
+    -------
     * process_mass_spec(). Process the mass spectrum.
 
     see also: MassSpecBase(), MassSpecfromFreq(), MassSpecCentroid()
@@ -1434,7 +1439,7 @@ class MassSpecfromFreq(MassSpecBase):
     See Also: all the attributes of MassSpecBase class
 
     Methods
-    ----------
+    -------
     * _set_mz_domain().
         calculates the m_z based on the setting of d_params
     * process_mass_spec().  Process the mass spectrum.
@@ -1563,7 +1568,7 @@ class MassSpecCentroid(MassSpecBase):
 
 
     Methods
-    ----------
+    -------
     * process_mass_spec().
         Process the mass spectrum. Overriden from MassSpecBase. Populates the _mspeaks list with MSpeaks class using the centroid data.
     * __simulate_profile__data__().

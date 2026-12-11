@@ -287,7 +287,7 @@ class NoiseThresholdCalc:
             A tuple containing the average noise and standard deviation.
 
         Notes
-        --------
+        -----
         Method for estimating the noise based on decimal log of all the data point
 
         Idea is that you calculate a histogram of of the log10(abundance) values.
@@ -301,7 +301,7 @@ class NoiseThresholdCalc:
         See the publication cited above for the derivation of this.
 
         References
-        --------
+        ----------
         1. dx.doi.org/10.1021/ac403278t | Anal. Chem. 2014, 86, 3308−3316
 
         """

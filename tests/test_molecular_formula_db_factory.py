@@ -67,6 +67,46 @@ def test_query_sql(tmp_path):
         sqldb.close()
 
 
+def test_dict_by_classes_records_match_orm_rows(tmp_path):
+    """get_dict_by_classes returns FormulaRecord rows; each must equal its ORM row."""
+    url = f"sqlite:///{tmp_path / 'molformulas.sqlite'}"
+    build = MolecularFormulaSearchSettings(
+        url_database=url,
+        usedAtoms={"C": (10, 12), "H": (12, 20), "O": (0, 2)},
+        verbose_processing=False,
+    )
+    query = MolecularFormulaSearchSettings(verbose_processing=False)
+    sqldb = MolForm_SQL(url=url)
+    try:
+        MolecularCombinations(sqldb).runworker(build, print_time=False)
+        links = sqldb.session.query(MolecularFormulaLink).all()
+        classes = sorted({link.classe for link in links})
+        assert '{"HC": ""}' in classes
+        nominals = sorted({int(link._protonated_mz(-1)) for link in links})
+        results = sqldb.get_dict_by_classes(
+            classes, Labels.protonated_de_ion, nominals, -1, query
+        )
+        records = [f for by_mz in results.values() for fs in by_mz.values() for f in fs]
+        assert records
+        for rec in records:
+            orm = sqldb.session.get(
+                MolecularFormulaLink, (rec.heteroAtoms_id, rec.carbonHydrogen_id)
+            )
+            for attr in ("mass", "DBE", "C", "H", "classe"):
+                assert getattr(rec, attr) == getattr(orm, attr)
+            assert rec.to_dict() == orm.to_dict()
+            assert rec.formula_string == orm.formula_string
+            assert rec.classe_string == orm.classe_string
+            assert rec.carbonHydrogen.id == orm.carbonHydrogen.id
+            assert rec.heteroAtoms.name == orm.heteroAtoms.name
+            for z in (-2, -1, 1, 2):
+                assert rec._protonated_mz(z) == orm._protonated_mz(z)
+                assert rec._radical_mz(z) == orm._radical_mz(z)
+                assert rec._adduct_mz(z, "Cl") == orm._adduct_mz(z, "Cl")
+    finally:
+        sqldb.close()
+
+
 @pytest.mark.parametrize(
     "url, password, query",
     [

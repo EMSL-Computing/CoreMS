@@ -8,6 +8,21 @@ from numpy import abs
 from numpy import array, polyfit, asarray
 
 
+def _array_max(values):
+    """Return ``max(values)`` without a Python-level loop over a numpy array.
+
+    Same value as the builtin ``max``: numeric 1-D arrays use ``ndarray.max()``;
+    anything else, and arrays containing NaN (where the builtin's result depends
+    on the NaN positions), fall back to the builtin.
+    """
+    if isinstance(values, np.ndarray) and values.ndim == 1 and values.size:
+        if values.dtype.kind in "iuf":
+            result = values.max()
+            if values.dtype.kind != "f" or not np.isnan(result):
+                return result
+    return max(values)
+
+
 def peak_detector(tic, max_tic):  # TODO remove max_tic argument?
     """
     Find peaks by detecting minima in the first derivative of the data
@@ -60,6 +75,48 @@ def find_nearest_scan(data, nodes):
     scan_index = (abs(array_data - data)).argmin()
 
     return nodes[scan_index]
+
+
+def _peak_bounds(apex_indexes, start_peak, end_peak, force_scan=False):
+    """For each apex: (found, nearest start at or before it, nearest end at or after it).
+
+    The scan takes, per apex, ``find_nearest_scan`` over every end at or after the
+    ``searchsorted`` position and every start up to it. When the start and end lists
+    are sorted (the usual case: apexes in increasing order), those are simply the
+    first end and the last start there, so one vectorised ``searchsorted`` gives the
+    same values. Unsorted lists, or ``force_scan``, use the scan.
+    """
+    start_peak = np.asarray(start_peak)
+    end_peak = np.asarray(end_peak)
+    sorted_bounds = bool(
+        np.all(np.diff(end_peak) >= 0) and np.all(np.diff(start_peak) >= 0)
+    )
+    out = []
+    if sorted_bounds and not force_scan:
+        first_end_after = np.searchsorted(end_peak, apex_indexes)
+        last_start_before = np.searchsorted(start_peak, apex_indexes, side="right")
+        for k_right, k_left in zip(first_end_after, last_start_before):
+            if k_right < len(end_peak) and k_left > 0:
+                out.append((True, start_peak[k_left - 1], end_peak[k_right]))
+            else:
+                out.append((False, None, None))
+        return out
+    for apex_index in apex_indexes:
+        index_gt_apex = np.arange(np.searchsorted(end_peak, apex_index), len(end_peak))
+        index_lt_apex = np.arange(
+            0, np.searchsorted(start_peak, apex_index, side="right")
+        )
+        if not index_gt_apex.size == 0 and not index_lt_apex.size == 0:
+            out.append(
+                (
+                    True,
+                    find_nearest_scan(apex_index, start_peak[index_lt_apex]),
+                    find_nearest_scan(apex_index, end_peak[index_gt_apex]),
+                )
+            )
+        else:
+            out.append((False, None, None))
+    return out
 
 
 def check_corrected_abundance(
@@ -186,7 +243,7 @@ def peak_picking_first_derivative(
             signal[apex_indexes] / max_signal >= signal_threshold
         ]
 
-    signal = signal / max(signal)
+    signal = signal / _array_max(signal)
     start_peak = []
     end_peak = []
 
@@ -221,17 +278,12 @@ def peak_picking_first_derivative(
     start_peak = array(start_peak)
     end_peak = array(end_peak)
 
-    for apex_index in apex_indexes:
-        # index_gt_apex = np.where(end_peak >= apex_index)[0]
-        # index_lt_apex = np.where(start_peak <= apex_index)[0]
-        index_gt_apex = np.arange(np.searchsorted(end_peak, apex_index), len(end_peak))
-        index_lt_apex = np.arange(
-            0, np.searchsorted(start_peak, apex_index, side="right")
-        )
+    bounds = _peak_bounds(apex_indexes, start_peak, end_peak)
 
-        if not index_gt_apex.size == 0 and not index_lt_apex.size == 0:
-            closest_right = find_nearest_scan(apex_index, end_peak[index_gt_apex])
-            closest_left = find_nearest_scan(apex_index, start_peak[index_lt_apex])
+    for apex_index, (has_both, closest_left, closest_right) in zip(
+        apex_indexes, bounds
+    ):
+        if has_both:
             if check_abundance:
                 corrected_peak_height = check_corrected_abundance(
                     closest_left,
@@ -267,8 +319,8 @@ def find_minima(index, tic, right=True):
     """
     Find the index of the local minima in the given time-of-flight (TOF) intensity array.
 
-    Parameters:
-    -----------
+    Parameters
+    ----------
     index: int
         The starting index to search for the minima.
     tic: list
@@ -276,8 +328,8 @@ def find_minima(index, tic, right=True):
     right : bool, optional
         Determines the direction of the search. If True, search to the right of the index. If False, search to the left of the index. Default is True.
 
-    Returns:
-    --------
+    Returns
+    -------
     int
         The index of the local minima in the TIC  array.
     """
@@ -565,7 +617,7 @@ def smooth_signal(x, window_len, window, pol_order, implemented_smooth_method):
     y: array
         the smoothed signal
 
-    Notes:
+    Notes
     -----
     See also: numpy.hanning, numpy.hamming, numpy.bartlett, numpy.blackman, numpy.convolve
     scipy.signal.savgol_filter

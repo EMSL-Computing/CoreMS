@@ -15,7 +15,6 @@ class KendrickGrouping:
         Sort the Kendrick index dictionary based on abundance.
     * kendrick_groups_indexes(sort=True).
         Get the Kendrick groups indexes dictionary.
-
     """
 
     def mz_odd_even_index_lists(self):

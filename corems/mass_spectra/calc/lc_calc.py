@@ -703,7 +703,8 @@ class LCCalculations:
 
         # Pre-sort raw_data by mz for faster filtering
         raw_data_sorted = raw_data.sort_values(["mz", "scan"]).reset_index(drop=True)
-        raw_data_mz = raw_data_sorted["mz"].to_numpy()
+        # float64 so searchsorted with float64 bounds doesn't upcast the array per call
+        raw_data_mz = raw_data_sorted["mz"].to_numpy().astype(np.float64, copy=False)
         raw_scan = raw_data_sorted["scan"].to_numpy()
         raw_intensity = raw_data_sorted["intensity"].to_numpy()
         scan_ids = scan_df_sub["scan"].to_numpy()
@@ -2120,6 +2121,29 @@ class PHCalculations:
             return 0.0
         return float(reference)
 
+    def _limit_data_to_peak_picking_scans(self, data, ms_level):
+        """Keep points on the peak-picking scans. The input frame is not reused."""
+        numbers = self.peak_picking_scan_numbers
+        if numbers is None:
+            return data
+        scans = numbers.get(ms_level, numbers.get(None, set()))
+        if not scans:
+            return data.iloc[0:0].copy()
+        return data.loc[data["scan"].isin(scans)].reset_index(drop=True)
+
+    def _apex_times_in_peak_picking_window(self, times):
+        """True where an apex retention time is inside the window."""
+        bounds = self.peak_picking_time_bounds
+        keep = pd.Series(True, index=times.index)
+        if bounds is None:
+            return keep
+        start, end = bounds
+        if start is not None:
+            keep &= times >= start
+        if end is not None:
+            keep &= times <= end
+        return keep
+
     def find_mass_features_ph(
         self,
         ms_level=1,
@@ -2163,6 +2187,8 @@ class PHCalculations:
         Intensity and persistence thresholds are fractions of the maximum
         base-peak intensity at ``ms_level`` (``scan_df.bpc``). Targeted search
         uses those same thresholds, then keeps points inside the target windows.
+        Untargeted search keeps one neighboring scan outside
+        ``peak_picking_time_range`` and drops apexes outside that window.
 
         This function has been adapted from the original implementation in the Deimos package: https://github.com/pnnl/deimos
         """
@@ -2204,7 +2230,11 @@ class PHCalculations:
                 self.mass_features = {}
                 return
         else:
-            data_thres = data_thres.copy()
+            data_thres = self._limit_data_to_peak_picking_scans(data_thres, ms_level)
+            if len(data_thres) == 0:
+                if not accumulate_features:
+                    self.mass_features = {}
+                return
 
         # One m/z grid for the whole run. A separate grid in each scan window
         # moves the apex of the same ion.
@@ -2225,6 +2255,7 @@ class PHCalculations:
             persistence_threshold,
             mf_type,
             accumulate_features,
+            drop_apexes_outside_window=not targeted_search,
         )
 
     def _find_mass_features_ph_partition(
@@ -2234,6 +2265,7 @@ class PHCalculations:
         persistence_threshold,
         mf_type="untargeted",
         accumulate_features=False,
+        drop_apexes_outside_window=False,
     ):
         """Find mass features on overlapping scan partitions of one m/z grid.
 
@@ -2253,6 +2285,9 @@ class PHCalculations:
             Type label for the mass features. Default is "untargeted".
         accumulate_features : bool, optional
             If True, add to existing features rather than replacing them. Default is False.
+        drop_apexes_outside_window : bool, optional
+            If True, drop features whose apex time is outside
+            ``peak_picking_time_range``. Default is False.
 
         Returns
         -------
@@ -2361,6 +2396,12 @@ class PHCalculations:
 
             # resort by persistence and reset index
             combined_features = combined_features.reset_index(drop=True)
+            if drop_apexes_outside_window:
+                combined_features = combined_features.loc[
+                    self._apex_times_in_peak_picking_window(
+                        combined_features["scan_time"]
+                    )
+                ].reset_index(drop=True)
 
             # Populate mass_features attribute
             self._populate_mass_features(
@@ -2523,6 +2564,8 @@ class PHCalculations:
         The intensity threshold is a fraction of the maximum base-peak
         intensity at ``ms_level`` (``scan_df.bpc``), including in targeted
         search. Persistence is the point intensity and is not filtered again.
+        Untargeted search keeps one neighboring scan outside
+        ``peak_picking_time_range`` and drops apexes outside that window.
         """
         # Check that ms_level is a key in self._ms_uprocessed
         if ms_level not in self._ms_unprocessed.keys():
@@ -2561,6 +2604,11 @@ class PHCalculations:
         elif len(data_thres) == 0:
             self.mass_features = {}
             return
+        else:
+            data_thres = self._limit_data_to_peak_picking_scans(data_thres, ms_level)
+            if len(data_thres) == 0:
+                self.mass_features = {}
+                return
 
         data_thres["persistence"] = data_thres["intensity"]
         mf_df = data_thres
@@ -2632,6 +2680,10 @@ class PHCalculations:
         mass_features = mass_features.sort_values(
             by="persistence", ascending=False
         ).reset_index(drop=True)
+        if not targeted_search:
+            mass_features = mass_features.loc[
+                self._apex_times_in_peak_picking_window(mass_features["retention_time"])
+            ].reset_index(drop=True)
 
         self.mass_features = {}
         for idx, row in mass_features.iterrows():
@@ -3995,7 +4047,7 @@ class LCMSCollectionCalculations:
         contain that number of mass features
 
         Parameters
-        -----------
+        ----------
         return_fig : bool, optional
             If True, return the open figure (caller owns lifecycle).
             Default is False.
@@ -4004,7 +4056,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             The figure if ``return_fig`` is True; otherwise None.
 
@@ -4034,7 +4086,7 @@ class LCMSCollectionCalculations:
         density of mass features, NOT INTENSITY
 
         Parameters
-        -----------
+        ----------
         alpha :  float
             Desired transparency for plotted m/z features.  Defaults to 0.75.
         s : float
@@ -4047,7 +4099,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of all the m/z
             features identified in the collection if ``return_fig`` is True;
@@ -4082,7 +4134,7 @@ class LCMSCollectionCalculations:
         with option ('show_all') of leaving the individual m/z features in the figure.
 
         Parameters
-        -----------
+        ----------
         xb :  float
             Desired starting scan time value for the x-axis. Defaults to 0.
         xt : float
@@ -4101,7 +4153,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A scalable figure that overlays the consensus features over all the
             m/z features identified in the collection if ``return_fig`` is True;
@@ -4918,6 +4970,23 @@ class LCMSCollectionCalculations:
             return sample.mass_features
 
     def add_sparse_distance_matrix(self, features):
+        """Store pairwise distances between mass features from different samples.
+
+        Distance uses m/z and aligned retention time, scaled by the consensus
+        tolerances. Pairs from the same sample are masked out. The matrix is
+        stored on ``_sparse_distance_matrix``.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame or None
+            Mass-feature rows with ``mz`` and ``scan_time_aligned``. When
+            ``sample_id`` is present, same-sample pairs are excluded. None
+            leaves the stored matrix unchanged.
+
+        Returns
+        -------
+        None
+        """
         if features is None:
             return None
         else:
@@ -5035,6 +5104,18 @@ class LCMSCollectionCalculations:
         self._sparse_distance_matrix = distances
 
     def evaluate_clusters_for_repeats(self, features):
+        """Find consensus clusters that fall inside each other's tolerances.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame
+            Mass-feature table. Unused until this method is implemented.
+
+        Raises
+        ------
+        NotImplementedError
+            This method is not implemented.
+        """
         raise NotImplementedError("evaluate_clusters_for_repeats not implemented yet")
         summary_df = self.cluster_summary_dataframe.copy()
 
@@ -5127,6 +5208,23 @@ class LCMSCollectionCalculations:
         return result_dict
 
     def check_merge(self, parent_features, child, features):
+        """Sample ids shared by a parent cluster and a child cluster.
+
+        Parameters
+        ----------
+        parent_features : pandas.DataFrame
+            Rows for the parent cluster. Must include ``sample_id``.
+        child : int
+            Child cluster id.
+        features : pandas.DataFrame
+            Mass-feature table with ``cluster`` and ``sample_id``.
+
+        Returns
+        -------
+        numpy.ndarray
+            Sample ids present in both clusters. Empty when the clusters can
+            be merged without assigning one sample twice.
+        """
         # Grab the features of the parent and children
         child_features = features[features["cluster"] == child]
 
@@ -5138,6 +5236,23 @@ class LCMSCollectionCalculations:
         return overlap
 
     def cluster_mass_features_agg_cluster(self, features):
+        """Assign a cluster id to each mass feature.
+
+        Clustering uses complete-linkage agglomerative clustering on the
+        distances from ``add_sparse_distance_matrix``. A failed fit gives
+        each row its own cluster.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame or None
+            Mass-feature rows passed to the distance calculation. None is
+            returned unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or None
+            Copy of ``features`` with a ``cluster`` column, or None.
+        """
         if features is None:
             return None
 
@@ -5181,7 +5296,7 @@ class LCMSCollectionCalculations:
         smallest clusters are light gray.
 
         Parameters
-        -----------
+        ----------
         clu :  integer
             A cluster ID that exists in self.mass_features_dataframe
         return_fig : bool, optional
@@ -5192,7 +5307,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of small region
             around a given cluster with the ten largest clusters in the region
@@ -5284,7 +5399,7 @@ class LCMSCollectionCalculations:
         clustering dimension across all clusters
 
         Parameters
-        -----------
+        ----------
         dim_list :  list
             List of strings describing dimensions that can be used in
             clustering. Available list items:
@@ -5307,7 +5422,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying the frequency of outlier occurrences across all
             clusters in the provided measurement dimensions if ``return_fig`` is

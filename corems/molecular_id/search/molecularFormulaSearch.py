@@ -2,8 +2,10 @@ __author__ = "Yuri E. Corilo"
 __date__ = "Jul 29, 2019"
 
 
+import math
 from typing import Callable, List, NamedTuple, Optional, Tuple, Union
 
+import numpy as np
 import tqdm
 
 from corems import chunks, timeit
@@ -19,6 +21,23 @@ last_dif = 0
 closest_error = 0
 error_average = 0
 nbValues = 0
+
+
+# error_method values whose set_last_error moves the ppm window while candidates are
+# accepted; with these the candidate prefilter in run_search is not used.
+_STATEFUL_ERROR_METHODS = frozenset({"distance", "lowest", "symmetrical", "average"})
+
+
+def _candidate_ion_mz(formula, ion_type, ion_charge, adduct_atom):
+    """Ion m/z of a database candidate, exactly as find_formulas computes it."""
+    if ion_type == Labels.protonated_de_ion:
+        return formula._protonated_mz(ion_charge)
+    elif ion_type == Labels.radical_ion:
+        return formula._radical_mz(ion_charge)
+    elif ion_type == Labels.adduct_ion and adduct_atom:
+        return formula._adduct_mz(ion_charge=ion_charge, adduct_atom=adduct_atom)
+    else:
+        return formula.mz_calc
 
 
 class FormulaSearchJob(NamedTuple):
@@ -87,7 +106,6 @@ class SearchMolecularFormulas:
         Search for molecular formulas in the mass spectrum.
     * ion_charges_for_search().
         Build the signed charge tuple from polarity and absolute min/max settings.
-
     """
 
     def __init__(
@@ -375,6 +393,19 @@ class SearchMolecularFormulas:
             find_isotopologues=self.find_isotopologues
         )
 
+        settings = self.mass_spectrum_obj.molecular_search_settings
+        if settings.error_method not in _STATEFUL_ERROR_METHODS:
+            self._run_search_prefiltered(
+                mspeaks,
+                query,
+                min_abundance,
+                ion_type,
+                ion_charge,
+                adduct_atom,
+                search_molfrom,
+            )
+            return
+
         for ms_peak in mspeaks:
             # already assigned a molecular formula
             if self.first_hit:
@@ -399,6 +430,145 @@ class SearchMolecularFormulas:
 
         # MolecularFormulaSearchFilters().check_min_peaks(all_assigned_indexes, self.mass_spectrum_obj)
         # filter per min peaks per mono isotopic class
+
+    def _run_search_prefiltered(
+        self,
+        mspeaks,
+        query,
+        min_abundance,
+        ion_type,
+        ion_charge,
+        adduct_atom,
+        search_molfrom,
+    ):
+        """The run_search peak loop, calling find_formulas only where it can assign.
+
+        Same result as the plain loop when the ppm window is fixed (``error_method``
+        not in ``_STATEFUL_ERROR_METHODS``): find_formulas does nothing for a
+        candidate outside the window, so each peak gets only the candidates that
+        are inside it, in the order get_formulas would list them (nominal m/z
+        first, then the neighbouring nominal m/z; database order within each),
+        and peaks with none are skipped. Candidate ion m/z and ppm errors use
+        the same arithmetic as find_formulas; a sorted mass array and
+        ``searchsorted`` replace the per-peak scan.
+        """
+        settings = self.mass_spectrum_obj.molecular_search_settings
+        min_ppm, max_ppm = settings.min_ppm_error, settings.max_ppm_error
+        nominal_overlay = 0.1  # get_formulas default
+
+        objs, masses, keys, positions = [], [], [], []
+        for key, formulas in query.items():
+            for i, formula in enumerate(formulas):
+                objs.append(formula)
+                keys.append(key)
+                positions.append(i)
+                masses.append(
+                    _candidate_ion_mz(formula, ion_type, ion_charge, adduct_atom)
+                    if formula
+                    else np.nan  # skipped by find_formulas
+                )
+        if not objs:
+            return
+        masses = np.asarray(masses, dtype=float)
+        keys = np.asarray(keys)
+        positions = np.asarray(positions)
+        order = np.argsort(masses, kind="stable")
+        sorted_masses = masses[order]
+
+        cache = getattr(self, "_peak_mz_cache", None)
+        if cache is not None and cache[0] is mspeaks:
+            peak_mz = cache[1]
+        else:
+            peak_mz = np.array([p.mz_exp for p in mspeaks], dtype=float)
+
+        # candidate mass range per peak, slightly widened; exact error check below
+        with np.errstate(divide="ignore", invalid="ignore"):
+            d_max = 1 + max_ppm / 1_000_000
+            d_min = 1 + min_ppm / 1_000_000
+            lo = peak_mz / d_max if d_max > 0 else np.full_like(peak_mz, np.inf)
+            hi = peak_mz / d_min if d_min > 0 else np.full_like(peak_mz, np.inf)
+        first = np.searchsorted(sorted_masses, lo * (1 - 1e-9), side="left")
+        last = np.searchsorted(sorted_masses, hi * (1 + 1e-9), side="right")
+
+        for j in np.flatnonzero((last > first) | ~(peak_mz > 0)):
+            ms_peak = mspeaks[j]
+            if self.first_hit and ms_peak.is_assigned:
+                continue
+            mz_exp = ms_peak.mz_exp
+            if not mz_exp > 0:
+                # zero/negative/NaN m/z: no shortcut, let find_formulas handle it
+                self._find_formulas_unfiltered(
+                    search_molfrom,
+                    query,
+                    ms_peak,
+                    min_abundance,
+                    ion_type,
+                    ion_charge,
+                    adduct_atom,
+                )
+                continue
+            idx = order[first[j] : last[j]]
+            m = masses[idx]
+            error = ((mz_exp - m) / m) * 1_000_000
+            in_window = (min_ppm <= error) & (error <= max_ppm)
+            if not in_window.any():
+                continue
+            nominal_mz = math.floor(mz_exp)
+            defect_mass = mz_exp - nominal_mz
+            if defect_mass >= 1 - nominal_overlay:
+                neighbour = nominal_mz + 1
+            elif defect_mass <= nominal_overlay:
+                neighbour = nominal_mz - 1
+            else:
+                neighbour = None
+            k = keys[idx]
+            rank = np.where(k == nominal_mz, 0, np.where(k == neighbour, 1, -1))
+            keep = in_window & (rank >= 0)
+            if not keep.any():
+                continue
+            idx, rank = idx[keep], rank[keep]
+            idx = idx[np.lexsort((positions[idx], rank))]
+            search_molfrom.find_formulas(
+                [objs[i] for i in idx],
+                min_abundance,
+                self.mass_spectrum_obj,
+                ms_peak,
+                ion_type,
+                ion_charge,
+                adduct_atom,
+            )
+
+    def _find_formulas_unfiltered(
+        self,
+        search_molfrom,
+        query,
+        ms_peak,
+        min_abundance,
+        ion_type,
+        ion_charge,
+        adduct_atom,
+    ):
+        """find_formulas with the candidate list get_formulas builds (no prefilter)."""
+        nominal_mz = ms_peak.nominal_mz_exp
+        defect_mass = ms_peak.mz_exp - nominal_mz
+        nominal_masses = [nominal_mz]
+        if defect_mass >= 1 - 0.1:
+            nominal_masses.append(nominal_mz + 1)
+        elif defect_mass <= 0.1:
+            nominal_masses.append(nominal_mz - 1)
+        candidates = []
+        for nominal_mass in nominal_masses:
+            if nominal_mass in query.keys():
+                candidates.extend(query.get(nominal_mass))
+        search_molfrom.find_formulas(
+            candidates,
+            min_abundance,
+            self.mass_spectrum_obj,
+            ms_peak,
+            ion_type,
+            ion_charge,
+            adduct_atom,
+        )
 
     def run_worker_mass_spectrum(self):
         """Run the molecular formula search on the mass spectrum object."""
@@ -556,14 +726,22 @@ class SearchMolecularFormulas:
                 adduct_atom=job.adduct_atom,
             )
 
-        self._run_formula_search_jobs(
-            classes,
-            nominal_mzs,
-            settings,
-            search_charges,
-            self.sql_db,
-            apply_job,
+        # peak m/z for the candidate prefilter in run_search, read once for all jobs
+        self._peak_mz_cache = (
+            ms_peaks,
+            np.array([p.mz_exp for p in ms_peaks], dtype=float),
         )
+        try:
+            self._run_formula_search_jobs(
+                classes,
+                nominal_mzs,
+                settings,
+                search_charges,
+                self.sql_db,
+                apply_job,
+            )
+        finally:
+            self._peak_mz_cache = None
         self.sql_db.close()
 
     def search_mol_formulas(
@@ -805,7 +983,7 @@ class SearchMolecularFormulaWorker:
             The method, by default 'ppm'.
 
         Raises
-        -------
+        ------
         Exception
             If the method is not ppm or ppb.
 

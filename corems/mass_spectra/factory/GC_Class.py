@@ -21,7 +21,7 @@ class GCMSBase(GC_Calculations, MassDeconvolution):
     """Base class for GC-MS data processing.
 
     Parameters
-    ----
+    ----------
     file_location : str, pathlib.Path, or s3path.S3Path
         Path object containing the file location.
     analyzer : str, optional
@@ -32,7 +32,7 @@ class GCMSBase(GC_Calculations, MassDeconvolution):
         Name of the sample. If not provided, it is derived from the file location.
 
     Attributes
-    ------------
+    ----------
     file_location : pathlib.Path
         Path object containing the file location.
     sample_name : str

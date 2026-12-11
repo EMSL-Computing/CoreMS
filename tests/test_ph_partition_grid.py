@@ -6,7 +6,8 @@ from scipy import sparse
 from scipy.spatial import KDTree
 
 from corems.encapsulation.factory.parameters import LCMSParameters
-from corems.mass_spectra.calc.lc_calc import PHCalculations, find_closest
+from corems.mass_spectra.calc.lc_calc import find_closest
+from corems.mass_spectra.factory.lc_class import LCMSBase
 
 
 def _unaligned_profile(n_scans=40, n_bins=900, bin_width=1.5e-4, mz0=200.0):
@@ -47,8 +48,11 @@ def _unaligned_profile(n_scans=40, n_bins=900, bin_width=1.5e-4, mz0=200.0):
     return data, scan_df
 
 
-class _PhHost(PHCalculations):
+class _PhHost(LCMSBase):
+    """LC-MS object without a data file and with a stored scan table."""
+
     def __init__(self, data, scan_df):
+        self._scan_frame = None
         self.parameters = LCMSParameters()
         self.parameters.lc_ms.ph_inten_min_rel = 1e-6
         self.parameters.lc_ms.ph_persis_min_rel = 1e-6
@@ -61,6 +65,14 @@ class _PhHost(PHCalculations):
         self._ms_unprocessed = {1: data}
         self.scan_df = scan_df
         self.mass_features = {}
+
+    @property
+    def scan_df(self):
+        return self._scan_frame
+
+    @scan_df.setter
+    def scan_df(self, value):
+        self._scan_frame = value
 
 
 def _peak_rows(host):

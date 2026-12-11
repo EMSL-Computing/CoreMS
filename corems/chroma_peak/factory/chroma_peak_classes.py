@@ -19,7 +19,7 @@ class ChromaPeakBase:
     """Base class for chromatographic peak (ChromaPeak) objects.
 
     Parameters
-    -------
+    ----------
     chromatogram_parent : Chromatogram
         The parent chromatogram object.
     mass_spectrum_obj : MassSpectrum
@@ -32,7 +32,7 @@ class ChromaPeakBase:
         The final index of the peak.
 
     Attributes
-    --------
+    ----------
     start_scan : int
         The start scan of the peak.
     final_scan : int
@@ -47,7 +47,7 @@ class ChromaPeakBase:
         The area of the peak.
 
     Properties
-    --------
+    ----------
     * retention_time : float.
         The retention time of the peak.
     * tic : float.
@@ -60,7 +60,7 @@ class ChromaPeakBase:
         The list of total ion currents within the peak.
 
     Methods
-    --------
+    -------
     * None
     """
 
@@ -110,7 +110,7 @@ class LCMSMassFeature(ChromaPeakBase, LCMSMassFeatureCalculation):
     """Class representing a mass feature in a liquid chromatography (LC) chromatogram.
 
     Parameters
-    -------
+    ----------
     lcms_parent : LCMS
         The parent LCMSBase object.
     mz : float
@@ -125,7 +125,7 @@ class LCMSMassFeature(ChromaPeakBase, LCMSMassFeatureCalculation):
         The persistence of the feature. Default is None.
 
     Attributes
-    --------
+    ----------
     _mz_exp : float
         The observed mass to charge ratio of the feature.
     _mz_cal : float
@@ -1066,15 +1066,19 @@ class GCPeak(ChromaPeakBase, GCPeakCalculation):
         super().__init__(chromatogram_parent, mass_spectrum_obj, *indexes)
 
     def __len__(self):
+        """Returns the number of compounds associated with the peak."""
         return len(self._compounds)
 
     def __getitem__(self, position):
+        """Returns the compound at the specified position."""
         return self._compounds[position]
 
     def remove_compound(self, compounds_obj):
+        """Removes the specified compound from the peak."""
         self._compounds.remove(compounds_obj)
 
     def clear_compounds(self):
+        """Removes all compounds from the peak."""
         self._compounds = []
 
     def add_compound(

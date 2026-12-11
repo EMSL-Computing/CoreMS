@@ -5,6 +5,7 @@ __date__ = "Jul 02, 2019"
 import sys
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from corems.encapsulation.constant import Labels
 from corems.encapsulation.factory.parameters import MSParameters, reset_ms_parameters
@@ -362,6 +363,20 @@ def test_import_thermo_average():
     assert round(mass_spectrum[0].mz_exp, 0) == 100
 
 
+def test_import_thermo_average_centroid():
+    # Regression (#296): centroid mode raised AttributeError (centroidScan)
+    # and ignored auto_process, returning a spectrum with no peaks.
+    file_location = (
+        Path.cwd()
+        / "tests/tests_data/ftms/srfa_thermo_orbitrap/"
+        / "SRFA_NEG_ESI_ORB.raw"
+    )
+    parser = rawFileReader.ImportMassSpectraThermoMSFileReader(file_location)
+    parser.chromatogram_settings.scans = (1, 1)
+    mass_spectrum = parser.get_average_mass_spectrum(spectrum_mode="centroid")
+    assert len(mass_spectrum) > 0
+
+
 
 def test_import_thermo_parse_metadata():
     file_location = Path.cwd() / "tests/tests_data/lcms/" / "Blanch_Nat_Lip_C_12_AB_M_17_NEG_25Jan18_Brandi-WCSH5801.raw"
@@ -412,3 +427,10 @@ def test_import_thermo_parse_metadata():
     assert parser.iFileHeader is None
     parser.close_file()
 
+
+def test_thermo_get_error_logs_empty():
+    # Regression (#296): a file with no error log entries raised ValueError.
+    no_logs = SimpleNamespace(
+        iRawDataPlus=SimpleNamespace(RunHeaderEx=SimpleNamespace(ErrorLogCount=0))
+    )
+    assert rawFileReader.ThermoBaseClass.get_error_logs(no_logs) == {}

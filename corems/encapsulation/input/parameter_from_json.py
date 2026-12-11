@@ -278,9 +278,11 @@ def _set_dict_data_lcms(data_loaded, lcms_obj):
     lcms_params = data_loaded.get("LiquidChromatograph")
     if lcms_params is not None:
         for item, value in lcms_params.items():
-            # If the original value is a tuple but the new one is a list we need to convert the list to a tuple
-            if isinstance(value, list) and isinstance(
-                getattr(default_params.lc_ms, item), tuple
+            # TOML arrays load as lists. Tuple settings, including a time
+            # window whose default is None, are stored as tuples.
+            if isinstance(value, list) and (
+                item == "peak_picking_time_range"
+                or isinstance(getattr(default_params.lc_ms, item), tuple)
             ):
                 setattr(lcms_obj.parameters.lc_ms, item, tuple(value))
             else:

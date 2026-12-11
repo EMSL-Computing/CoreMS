@@ -14,16 +14,16 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
     available to the instantiated mass spectrum class object
 
     Parameters
-    -------
+    ----------
     mass_spectrum : MassSpectrum
         CoreMS mass spectrum object
 
     Attributes
-    --------
+    ----------
     All Attributes are derivative from the MassSpecBase Class
 
     Methods
-    --------
+    -------
     * check_mspeaks().
         Check if the mspeaks attribute is populated
     * sort_by_abundance().
@@ -47,7 +47,7 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
         Includes protection against division by zero with explicit handling of edge cases.
 
         Parameters
-        -----------
+        ----------
         report_error: bool, optional
             Report the RMS error of the assigned peaks. Default is False.
         mute_output: bool, optional
@@ -153,7 +153,7 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
         The function returns a percentage, not a percentile, so the name has been corrected.
 
         Parameters
-        -----------
+        ----------
         report_error: bool, optional
             Report the error of the assigned peaks. Default is False.
         mute_output: bool, optional
@@ -182,7 +182,7 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
         Calls on the MSPeak object function to calculate the resolving power of a peak, this calcs for all peaks in a spectrum.
 
         Parameters
-        -----------
+        ----------
         T : float
             transient time
         B : float
@@ -202,7 +202,7 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
         """Ledford equation for converting frequency(Hz) to m/z
 
         Returns
-        ----------
+        -------
         mz_domain : numpy array
             m/z domain after conversion from frequency
         """
@@ -237,7 +237,7 @@ class MassSpecCalc(PeakPicking, NoiseThresholdCalc):
 
 
         Returns
-        ----------
+        -------
         numpy.array(float)
             m/z domain after conversion from frequency
         """

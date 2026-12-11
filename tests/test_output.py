@@ -76,3 +76,26 @@ def test_export_mass_spectrum(mass_spectrum_ftms):
     assert 'Peak Height' in parquet_df.columns
     os.remove('NEG_ESI_SRFA_CoreMS.parquet')
     os.remove('NEG_ESI_SRFA_CoreMS.json')
+
+
+def test_drop_duplicate_rows_matches_list_scan():
+    """The linear dedup returns what the old quadratic list scan returned."""
+    nan = float("nan")
+    rows = [
+        {"Index": 1, "m/z": 200.1, "Molecular Formula": "C10 H10 O4"},
+        {"Index": 2, "m/z": 300.2, "Heteroatom Class": "unassigned", "S/N": nan},
+        {"Index": 1, "m/z": 200.1, "Molecular Formula": "C10 H10 O4"},  # duplicate
+        {"m/z": 200.1, "Index": 1, "Molecular Formula": "C10 H10 O4"},  # key order
+        {"Index": 1, "m/z": 200.1, "Molecular Formula": "C10 H12 O4"},  # differs
+        {"Index": 2, "m/z": 300.2, "Heteroatom Class": "unassigned", "S/N": nan},
+        {"Index": 3, "m/z": 400.3, "Adduct": ["Cl"]},  # unhashable value
+        {"Index": 3, "m/z": 400.3, "Adduct": ["Cl"]},
+    ]
+    expected = []
+    [expected.append(x) for x in rows if x not in expected]
+
+    result = HighResMassSpecExport._drop_duplicate_rows(rows)
+
+    assert len(result) == len(expected) == 4
+    assert all(a is b for a, b in zip(result, expected))
+

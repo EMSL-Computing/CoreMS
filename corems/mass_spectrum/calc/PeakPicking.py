@@ -63,7 +63,6 @@ class PeakPicking:
         Use the max peak height as the centroid.
     * calc_centroid_legacy(mass, abund, freq).
         Legacy centroid calculation. Deprecated - for deletion.
-
     """
 
     def prepare_peak_picking_data(self):
@@ -193,7 +192,7 @@ class PeakPicking:
             The extrapolated array.
 
         Notes
-        --------
+        -----
         This is a static method.
         """
         initial_array_len = len(initial_array)
@@ -244,7 +243,7 @@ class PeakPicking:
             The extrapolated frequency axis, if available.
 
         Notes
-        --------
+        -----
         This function will extrapolate the mz axis by the number of datapoints specified in the settings,
         and fill the abundance axis with 0s.
         This should prevent peak picking issues at the spectrum edge.
@@ -359,7 +358,7 @@ class PeakPicking:
             The coefficients of the linear fit.
 
         Notes
-        --------
+        -----
         This is a static method.
         """
         if index_sign == "+":
@@ -401,7 +400,7 @@ class PeakPicking:
             the peak).
 
         Notes
-        --------
+        -----
         This is a conservative calculation of resolving power,
         the peak need to be resolved at least at the half-maximum magnitude,
         otherwise, the combined full width at half maximum is used to calculate resolving power.
@@ -526,7 +525,7 @@ class PeakPicking:
         max_prominence = self.mspeaks_settings.peak_max_prominence_percent
         min_peak_datapoints = self.mspeaks_settings.min_peak_datapoints
         peak_derivative_threshold = self.mspeaks_settings.peak_derivative_threshold
-        max_abun = max(abund)
+        max_abun = sp._array_max(abund)
         peak_height_diff = lambda hi, li: ((abund[hi] - abund[li]) / max_abun) * 100
 
         domain = mass
@@ -665,7 +664,7 @@ class PeakPicking:
             coefficients of the quadratic equation.
 
         Notes
-        --------
+        -----
         This is a static method.
         """
         x_1, x_2, x_3 = list_mass

@@ -94,7 +94,6 @@ class MSPeakCalculation:
         Compound Identification Algorithm SP Error - Assignment Filter.
     * cia_score_N_S_P_error().
         Compound Identification Algorithm NSP Error - Assignment Filter.
-
     """
 
     def _calc_kmd(self, dict_base):
@@ -192,7 +191,7 @@ class MSPeakCalculation:
             Models allowed: Gaussian, Lorentz, Voigt
 
         Returns
-        -----
+        -------
         mz_domain : ndarray
             x-axis domain for fit
         fit_peak : lmfit object
@@ -756,6 +755,7 @@ class MSPeakCalculation:
     def number_possible_assignments(
         self,
     ):
+        """Return the number of possible molecular formula assignments for the peak."""
         return len(self.molecular_formulas)
 
     def molecular_formula_lowest_error(self):
@@ -970,7 +970,7 @@ class MSPeakCalculation:
             doi: 10.1021/ac0600306
 
         Raises
-        -------
+        ------
         Exception
             If no molecular formula are associated with mass spectrum peak.
         """

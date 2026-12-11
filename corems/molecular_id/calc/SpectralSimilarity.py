@@ -182,8 +182,6 @@ class SpectralSimilarity:
         Calculate the Pearson correlation between the experimental and reference mass spectra.
     * spearman_correlation().
         Calculate the Spearman correlation between the experimental and reference mass spectra.
-
-
     """
 
     def __init__(self, ms_mz_abun_dict, ref_obj, norm_func=sum):
