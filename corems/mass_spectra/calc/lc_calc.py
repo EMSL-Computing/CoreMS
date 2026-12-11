@@ -2121,6 +2121,29 @@ class PHCalculations:
             return 0.0
         return float(reference)
 
+    def _limit_data_to_peak_picking_scans(self, data, ms_level):
+        """Keep points on the peak-picking scans. The input frame is not reused."""
+        numbers = self.peak_picking_scan_numbers
+        if numbers is None:
+            return data
+        scans = numbers.get(ms_level, numbers.get(None, set()))
+        if not scans:
+            return data.iloc[0:0].copy()
+        return data.loc[data["scan"].isin(scans)].reset_index(drop=True)
+
+    def _apex_times_in_peak_picking_window(self, times):
+        """True where an apex retention time is inside the window."""
+        bounds = self.peak_picking_time_bounds
+        keep = pd.Series(True, index=times.index)
+        if bounds is None:
+            return keep
+        start, end = bounds
+        if start is not None:
+            keep &= times >= start
+        if end is not None:
+            keep &= times <= end
+        return keep
+
     def find_mass_features_ph(
         self,
         ms_level=1,
@@ -2164,6 +2187,8 @@ class PHCalculations:
         Intensity and persistence thresholds are fractions of the maximum
         base-peak intensity at ``ms_level`` (``scan_df.bpc``). Targeted search
         uses those same thresholds, then keeps points inside the target windows.
+        Untargeted search keeps one neighboring scan outside
+        ``peak_picking_time_range`` and drops apexes outside that window.
 
         This function has been adapted from the original implementation in the Deimos package: https://github.com/pnnl/deimos
         """
@@ -2205,7 +2230,11 @@ class PHCalculations:
                 self.mass_features = {}
                 return
         else:
-            data_thres = data_thres.copy()
+            data_thres = self._limit_data_to_peak_picking_scans(data_thres, ms_level)
+            if len(data_thres) == 0:
+                if not accumulate_features:
+                    self.mass_features = {}
+                return
 
         # One m/z grid for the whole run. A separate grid in each scan window
         # moves the apex of the same ion.
@@ -2226,6 +2255,7 @@ class PHCalculations:
             persistence_threshold,
             mf_type,
             accumulate_features,
+            drop_apexes_outside_window=not targeted_search,
         )
 
     def _find_mass_features_ph_partition(
@@ -2235,6 +2265,7 @@ class PHCalculations:
         persistence_threshold,
         mf_type="untargeted",
         accumulate_features=False,
+        drop_apexes_outside_window=False,
     ):
         """Find mass features on overlapping scan partitions of one m/z grid.
 
@@ -2254,6 +2285,9 @@ class PHCalculations:
             Type label for the mass features. Default is "untargeted".
         accumulate_features : bool, optional
             If True, add to existing features rather than replacing them. Default is False.
+        drop_apexes_outside_window : bool, optional
+            If True, drop features whose apex time is outside
+            ``peak_picking_time_range``. Default is False.
 
         Returns
         -------
@@ -2362,6 +2396,12 @@ class PHCalculations:
 
             # resort by persistence and reset index
             combined_features = combined_features.reset_index(drop=True)
+            if drop_apexes_outside_window:
+                combined_features = combined_features.loc[
+                    self._apex_times_in_peak_picking_window(
+                        combined_features["scan_time"]
+                    )
+                ].reset_index(drop=True)
 
             # Populate mass_features attribute
             self._populate_mass_features(
@@ -2524,6 +2564,8 @@ class PHCalculations:
         The intensity threshold is a fraction of the maximum base-peak
         intensity at ``ms_level`` (``scan_df.bpc``), including in targeted
         search. Persistence is the point intensity and is not filtered again.
+        Untargeted search keeps one neighboring scan outside
+        ``peak_picking_time_range`` and drops apexes outside that window.
         """
         # Check that ms_level is a key in self._ms_uprocessed
         if ms_level not in self._ms_unprocessed.keys():
@@ -2562,6 +2604,11 @@ class PHCalculations:
         elif len(data_thres) == 0:
             self.mass_features = {}
             return
+        else:
+            data_thres = self._limit_data_to_peak_picking_scans(data_thres, ms_level)
+            if len(data_thres) == 0:
+                self.mass_features = {}
+                return
 
         data_thres["persistence"] = data_thres["intensity"]
         mf_df = data_thres
@@ -2633,6 +2680,10 @@ class PHCalculations:
         mass_features = mass_features.sort_values(
             by="persistence", ascending=False
         ).reset_index(drop=True)
+        if not targeted_search:
+            mass_features = mass_features.loc[
+                self._apex_times_in_peak_picking_window(mass_features["retention_time"])
+            ].reset_index(drop=True)
 
         self.mass_features = {}
         for idx, row in mass_features.iterrows():

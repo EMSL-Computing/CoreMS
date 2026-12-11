@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 
 import numpy as np
@@ -572,6 +573,14 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
     mass_features : dictionary of LCMSMassFeature objects
         A dictionary containing mass features for the dataset.
         Key is mass feature ID. Initialized as an empty dictionary.
+    peak_picking_time_bounds : tuple of float or None
+        Inclusive ``(start, end)`` minute bounds from
+        ``parameters.lc_ms.peak_picking_time_range``. ``None`` when that
+        setting is unset. An open side is ``None``.
+    peak_picking_scan_numbers : dict or None
+        Scan numbers used for untargeted peak picking, keyed by MS level,
+        including one neighboring scan on each side of the time window.
+        ``None`` when the time window is unset.
     induced_mass_features: dictionary of LCMSMassFeature objects
         A dictionary containing mass features from a collection that don't
         satisfy criteria for initial mass features. Key is mass feature ID.
@@ -630,6 +639,96 @@ class LCMSBase(MassSpectraBase, LCCalculations, PHCalculations, LCMSSpectralSear
         self.mass_features = {}
         self.induced_mass_features = {}
         self.spectral_search_results = {}
+
+    @property
+    def peak_picking_time_bounds(self):
+        """Inclusive minute bounds for untargeted peak picking.
+
+        ``None`` when ``parameters.lc_ms.peak_picking_time_range`` is unset.
+        Otherwise ``(start, end)``. An open side is ``None``. Infinite bounds
+        are open sides, so a TOML ``inf`` matches a Python ``None`` bound.
+
+        Raises
+        ------
+        ValueError
+            If the setting is not a pair of bounds, a bound is not a number,
+            or the start is after the end.
+        """
+
+        def open_bound(value):
+            if value is None or value == "None":
+                return None
+            try:
+                number = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(
+                    "peak_picking_time_range bounds must be minutes"
+                ) from exc
+            if math.isnan(number):
+                raise ValueError("peak_picking_time_range bounds must be minutes")
+            if math.isinf(number):
+                return None
+            return number
+
+        window = self.parameters.lc_ms.peak_picking_time_range
+        if window is None:
+            return None
+        try:
+            start, end = window
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "peak_picking_time_range must be (start_minutes, end_minutes)"
+            ) from exc
+        start = open_bound(start)
+        end = open_bound(end)
+        if start is not None and end is not None and start > end:
+            raise ValueError("peak_picking_time_range start is after its end")
+        return start, end
+
+    @property
+    def peak_picking_scan_numbers(self):
+        """Scan numbers used for untargeted peak picking, by MS level.
+
+        ``None`` when ``peak_picking_time_bounds`` is unset. Otherwise a dict
+        of MS level to scan numbers inside the window plus one neighboring
+        scan on each side, ordered by retention time. When ``scan_df`` has no
+        ``ms_level`` column, the only key is ``None`` and the set covers
+        every scan.
+        """
+        bounds = self.peak_picking_time_bounds
+        if bounds is None:
+            return None
+        start, end = bounds
+        scan_df = self.scan_df
+
+        def scans_for(level_df):
+            level_df = level_df.sort_values(["scan_time", "scan"], kind="mergesort")
+            level_df = level_df.drop_duplicates(subset="scan", keep="first")
+            if len(level_df) == 0:
+                return set()
+            times = level_df["scan_time"].to_numpy(dtype=float)
+            inside = np.ones(len(level_df), dtype=bool)
+            if start is not None:
+                inside &= times >= start
+            if end is not None:
+                inside &= times <= end
+            idx = np.flatnonzero(inside)
+            if len(idx) == 0:
+                return set()
+            first = max(0, int(idx[0]) - 1)
+            last = min(len(level_df) - 1, int(idx[-1]) + 1)
+            return {int(scan) for scan in level_df["scan"].iloc[first : last + 1]}
+
+        if scan_df is None or len(scan_df) == 0:
+            return {}
+        if "ms_level" not in scan_df.columns:
+            return {None: scans_for(scan_df)}
+        numbers = {}
+        for level, level_df in scan_df.groupby("ms_level", sort=False):
+            if pd.isna(level):
+                continue
+            numbers[int(level)] = scans_for(level_df)
+        return numbers
 
     def get_eic_mz_for_mass_feature(self, mf_mz, tolerance=0.0001):
         """Get the EIC dictionary key (m/z) that best matches a mass feature's m/z.
