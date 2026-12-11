@@ -46,36 +46,38 @@
 <!-- corems.mass_spectra.factory.lc_class.LCMSBase -->
 <g id="node3" class="node">
 <title>corems.mass_spectra.factory.lc_class.LCMSBase</title>
-<polygon fill="none" stroke="black" points="806,-25.25 806,-494.75 1471.5,-494.75 1471.5,-25.25 806,-25.25"/>
-<text xml:space="preserve" text-anchor="start" x="1106.88" y="-478" font-family="Times,serif" font-size="14.00">LCMSBase</text>
-<polyline fill="none" stroke="black" points="806,-470.25 1471.5,-470.25"/>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-453.5" font-family="Times,serif" font-size="14.00">eics : dict</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-437" font-family="Times,serif" font-size="14.00">induced_mass_features : dict</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-420.5" font-family="Times,serif" font-size="14.00">mass_features : dict</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-404" font-family="Times,serif" font-size="14.00">ms1_scans</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-387.5" font-family="Times,serif" font-size="14.00">parameters</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-371" font-family="Times,serif" font-size="14.00">polarity : str</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-354.5" font-family="Times,serif" font-size="14.00">retention_time</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-338" font-family="Times,serif" font-size="14.00">scans_number</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-321.5" font-family="Times,serif" font-size="14.00">spectral_search_results : dict</text>
-<text xml:space="preserve" text-anchor="start" x="1059.62" y="-305" font-family="Times,serif" font-size="14.00">tic</text>
-<polyline fill="none" stroke="black" points="806,-297.25 1471.5,-297.25"/>
-<text xml:space="preserve" text-anchor="start" x="814" y="-280.5" font-family="Times,serif" font-size="14.00">add_associated_ms1(auto_process, use_parser, spectrum_mode, induced_features)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-264" font-family="Times,serif" font-size="14.00">add_associated_ms2_dda(auto_process, use_parser, spectrum_mode, ms_params_key, scan_filter)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-247.5" font-family="Times,serif" font-size="14.00">associate_eics_with_mass_features(tolerance, induced)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-231" font-family="Times,serif" font-size="14.00">get_eic_mz_for_mass_feature(mf_mz, tolerance)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-214.5" font-family="Times,serif" font-size="14.00">get_parameters_json()</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-198" font-family="Times,serif" font-size="14.00">mass_features_ms1_annot_to_df(suppress_warnings)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-181.5" font-family="Times,serif" font-size="14.00">mass_features_ms2_annot_to_df(molecular_metadata, suppress_warnings)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-165" font-family="Times,serif" font-size="14.00">mass_features_to_df(induced_features, drop_na_cols, include_cols)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-148.5" font-family="Times,serif" font-size="14.00">plot_composite_mz_features(binsize, ph_int_min_thresh, mf_plot, ms2_plot, return_fig, path)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-132" font-family="Times,serif" font-size="14.00">remove_unprocessed_data(ms_level)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-115.5" font-family="Times,serif" font-size="14.00">search_for_targeted_mass_feature(ms1df, mz_min, mz_max, st_min, st_max, set_id, obj_idx, st_aligned)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-99" font-family="Times,serif" font-size="14.00">search_for_targeted_mass_features_batch(ms1df, mz_mins, mz_maxs, st_mins, st_maxs, set_ids, obj_idx, st_aligned)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-82.5" font-family="Times,serif" font-size="14.00">set_retention_time_from_data(overwrite)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-66" font-family="Times,serif" font-size="14.00">set_scans_number_from_data(overwrite)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-49.5" font-family="Times,serif" font-size="14.00">set_tic_list_from_data(overwrite)</text>
-<text xml:space="preserve" text-anchor="start" x="814" y="-33" font-family="Times,serif" font-size="14.00">to_mgf(out_file_path, feature_ids)</text>
+<polygon fill="none" stroke="black" points="806,-8.75 806,-511.25 1471.5,-511.25 1471.5,-8.75 806,-8.75"/>
+<text xml:space="preserve" text-anchor="start" x="1106.88" y="-494.5" font-family="Times,serif" font-size="14.00">LCMSBase</text>
+<polyline fill="none" stroke="black" points="806,-486.75 1471.5,-486.75"/>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-470" font-family="Times,serif" font-size="14.00">eics : dict</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-453.5" font-family="Times,serif" font-size="14.00">induced_mass_features : dict</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-437" font-family="Times,serif" font-size="14.00">mass_features : dict</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-420.5" font-family="Times,serif" font-size="14.00">ms1_scans</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-404" font-family="Times,serif" font-size="14.00">parameters</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-387.5" font-family="Times,serif" font-size="14.00">peak_picking_scan_numbers</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-371" font-family="Times,serif" font-size="14.00">peak_picking_time_bounds</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-354.5" font-family="Times,serif" font-size="14.00">polarity : str</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-338" font-family="Times,serif" font-size="14.00">retention_time</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-321.5" font-family="Times,serif" font-size="14.00">scans_number</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-305" font-family="Times,serif" font-size="14.00">spectral_search_results : dict</text>
+<text xml:space="preserve" text-anchor="start" x="1059.62" y="-288.5" font-family="Times,serif" font-size="14.00">tic</text>
+<polyline fill="none" stroke="black" points="806,-280.75 1471.5,-280.75"/>
+<text xml:space="preserve" text-anchor="start" x="814" y="-264" font-family="Times,serif" font-size="14.00">add_associated_ms1(auto_process, use_parser, spectrum_mode, induced_features)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-247.5" font-family="Times,serif" font-size="14.00">add_associated_ms2_dda(auto_process, use_parser, spectrum_mode, ms_params_key, scan_filter)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-231" font-family="Times,serif" font-size="14.00">associate_eics_with_mass_features(tolerance, induced)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-214.5" font-family="Times,serif" font-size="14.00">get_eic_mz_for_mass_feature(mf_mz, tolerance)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-198" font-family="Times,serif" font-size="14.00">get_parameters_json()</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-181.5" font-family="Times,serif" font-size="14.00">mass_features_ms1_annot_to_df(suppress_warnings)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-165" font-family="Times,serif" font-size="14.00">mass_features_ms2_annot_to_df(molecular_metadata, suppress_warnings)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-148.5" font-family="Times,serif" font-size="14.00">mass_features_to_df(induced_features, drop_na_cols, include_cols)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-132" font-family="Times,serif" font-size="14.00">plot_composite_mz_features(binsize, ph_int_min_thresh, mf_plot, ms2_plot, return_fig, path)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-115.5" font-family="Times,serif" font-size="14.00">remove_unprocessed_data(ms_level)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-99" font-family="Times,serif" font-size="14.00">search_for_targeted_mass_feature(ms1df, mz_min, mz_max, st_min, st_max, set_id, obj_idx, st_aligned)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-82.5" font-family="Times,serif" font-size="14.00">search_for_targeted_mass_features_batch(ms1df, mz_mins, mz_maxs, st_mins, st_maxs, set_ids, obj_idx, st_aligned)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-66" font-family="Times,serif" font-size="14.00">set_retention_time_from_data(overwrite)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-49.5" font-family="Times,serif" font-size="14.00">set_scans_number_from_data(overwrite)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-33" font-family="Times,serif" font-size="14.00">set_tic_list_from_data(overwrite)</text>
+<text xml:space="preserve" text-anchor="start" x="814" y="-16.5" font-family="Times,serif" font-size="14.00">to_mgf(out_file_path, feature_ids)</text>
 </g>
 <!-- corems.mass_spectra.factory.lc_class.MassSpectraBase -->
 <g id="node9" class="node">
@@ -101,8 +103,8 @@
 <!-- corems.mass_spectra.factory.lc_class.LCMSBase&#45;&gt;corems.mass_spectra.factory.lc_class.MassSpectraBase -->
 <g id="edge2" class="edge">
 <title>corems.mass_spectra.factory.lc_class.LCMSBase&#45;&gt;corems.mass_spectra.factory.lc_class.MassSpectraBase</title>
-<path fill="none" stroke="black" d="M1138.75,-495.14C1138.75,-512.12 1138.75,-528.89 1138.75,-545.01"/>
-<polygon fill="none" stroke="black" points="1135.25,-544.55 1138.75,-554.55 1142.25,-544.55 1135.25,-544.55"/>
+<path fill="none" stroke="black" d="M1138.75,-511.66C1138.75,-522.97 1138.75,-534.13 1138.75,-544.99"/>
+<polygon fill="none" stroke="black" points="1135.25,-544.68 1138.75,-554.68 1142.25,-544.68 1135.25,-544.68"/>
 </g>
 <!-- corems.mass_spectra.factory.lc_class.LCMSCollection -->
 <g id="node4" class="node">

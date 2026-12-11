@@ -1,5 +1,5 @@
 __author__ = "Yuri E. Corilo"
-__version__ = "4.1.1"
+__version__ = "4.2.0"
 import time
 import os
 import sys

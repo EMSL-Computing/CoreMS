@@ -88,16 +88,16 @@
 </span><span id="L-14"><a href="#L-14"><span class="linenos"> 14</span></a><span class="sd">    available to the instantiated mass spectrum class object</span>
 </span><span id="L-15"><a href="#L-15"><span class="linenos"> 15</span></a>
 </span><span id="L-16"><a href="#L-16"><span class="linenos"> 16</span></a><span class="sd">    Parameters</span>
-</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a><span class="sd">    -------</span>
+</span><span id="L-17"><a href="#L-17"><span class="linenos"> 17</span></a><span class="sd">    ----------</span>
 </span><span id="L-18"><a href="#L-18"><span class="linenos"> 18</span></a><span class="sd">    mass_spectrum : MassSpectrum</span>
 </span><span id="L-19"><a href="#L-19"><span class="linenos"> 19</span></a><span class="sd">        CoreMS mass spectrum object</span>
 </span><span id="L-20"><a href="#L-20"><span class="linenos"> 20</span></a>
 </span><span id="L-21"><a href="#L-21"><span class="linenos"> 21</span></a><span class="sd">    Attributes</span>
-</span><span id="L-22"><a href="#L-22"><span class="linenos"> 22</span></a><span class="sd">    --------</span>
+</span><span id="L-22"><a href="#L-22"><span class="linenos"> 22</span></a><span class="sd">    ----------</span>
 </span><span id="L-23"><a href="#L-23"><span class="linenos"> 23</span></a><span class="sd">    All Attributes are derivative from the MassSpecBase Class</span>
 </span><span id="L-24"><a href="#L-24"><span class="linenos"> 24</span></a>
 </span><span id="L-25"><a href="#L-25"><span class="linenos"> 25</span></a><span class="sd">    Methods</span>
-</span><span id="L-26"><a href="#L-26"><span class="linenos"> 26</span></a><span class="sd">    --------</span>
+</span><span id="L-26"><a href="#L-26"><span class="linenos"> 26</span></a><span class="sd">    -------</span>
 </span><span id="L-27"><a href="#L-27"><span class="linenos"> 27</span></a><span class="sd">    * check_mspeaks().</span>
 </span><span id="L-28"><a href="#L-28"><span class="linenos"> 28</span></a><span class="sd">        Check if the mspeaks attribute is populated</span>
 </span><span id="L-29"><a href="#L-29"><span class="linenos"> 29</span></a><span class="sd">    * sort_by_abundance().</span>
@@ -121,7 +121,7 @@
 </span><span id="L-47"><a href="#L-47"><span class="linenos"> 47</span></a><span class="sd">        Includes protection against division by zero with explicit handling of edge cases.</span>
 </span><span id="L-48"><a href="#L-48"><span class="linenos"> 48</span></a>
 </span><span id="L-49"><a href="#L-49"><span class="linenos"> 49</span></a><span class="sd">        Parameters</span>
-</span><span id="L-50"><a href="#L-50"><span class="linenos"> 50</span></a><span class="sd">        -----------</span>
+</span><span id="L-50"><a href="#L-50"><span class="linenos"> 50</span></a><span class="sd">        ----------</span>
 </span><span id="L-51"><a href="#L-51"><span class="linenos"> 51</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="L-52"><a href="#L-52"><span class="linenos"> 52</span></a><span class="sd">            Report the RMS error of the assigned peaks. Default is False.</span>
 </span><span id="L-53"><a href="#L-53"><span class="linenos"> 53</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -227,7 +227,7 @@
 </span><span id="L-153"><a href="#L-153"><span class="linenos">153</span></a><span class="sd">        The function returns a percentage, not a percentile, so the name has been corrected.</span>
 </span><span id="L-154"><a href="#L-154"><span class="linenos">154</span></a>
 </span><span id="L-155"><a href="#L-155"><span class="linenos">155</span></a><span class="sd">        Parameters</span>
-</span><span id="L-156"><a href="#L-156"><span class="linenos">156</span></a><span class="sd">        -----------</span>
+</span><span id="L-156"><a href="#L-156"><span class="linenos">156</span></a><span class="sd">        ----------</span>
 </span><span id="L-157"><a href="#L-157"><span class="linenos">157</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="L-158"><a href="#L-158"><span class="linenos">158</span></a><span class="sd">            Report the error of the assigned peaks. Default is False.</span>
 </span><span id="L-159"><a href="#L-159"><span class="linenos">159</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -256,7 +256,7 @@
 </span><span id="L-182"><a href="#L-182"><span class="linenos">182</span></a><span class="sd">        Calls on the MSPeak object function to calculate the resolving power of a peak, this calcs for all peaks in a spectrum.</span>
 </span><span id="L-183"><a href="#L-183"><span class="linenos">183</span></a>
 </span><span id="L-184"><a href="#L-184"><span class="linenos">184</span></a><span class="sd">        Parameters</span>
-</span><span id="L-185"><a href="#L-185"><span class="linenos">185</span></a><span class="sd">        -----------</span>
+</span><span id="L-185"><a href="#L-185"><span class="linenos">185</span></a><span class="sd">        ----------</span>
 </span><span id="L-186"><a href="#L-186"><span class="linenos">186</span></a><span class="sd">        T : float</span>
 </span><span id="L-187"><a href="#L-187"><span class="linenos">187</span></a><span class="sd">            transient time</span>
 </span><span id="L-188"><a href="#L-188"><span class="linenos">188</span></a><span class="sd">        B : float</span>
@@ -276,7 +276,7 @@
 </span><span id="L-202"><a href="#L-202"><span class="linenos">202</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Ledford equation for converting frequency(Hz) to m/z</span>
 </span><span id="L-203"><a href="#L-203"><span class="linenos">203</span></a>
 </span><span id="L-204"><a href="#L-204"><span class="linenos">204</span></a><span class="sd">        Returns</span>
-</span><span id="L-205"><a href="#L-205"><span class="linenos">205</span></a><span class="sd">        ----------</span>
+</span><span id="L-205"><a href="#L-205"><span class="linenos">205</span></a><span class="sd">        -------</span>
 </span><span id="L-206"><a href="#L-206"><span class="linenos">206</span></a><span class="sd">        mz_domain : numpy array</span>
 </span><span id="L-207"><a href="#L-207"><span class="linenos">207</span></a><span class="sd">            m/z domain after conversion from frequency</span>
 </span><span id="L-208"><a href="#L-208"><span class="linenos">208</span></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -311,7 +311,7 @@
 </span><span id="L-237"><a href="#L-237"><span class="linenos">237</span></a>
 </span><span id="L-238"><a href="#L-238"><span class="linenos">238</span></a>
 </span><span id="L-239"><a href="#L-239"><span class="linenos">239</span></a><span class="sd">        Returns</span>
-</span><span id="L-240"><a href="#L-240"><span class="linenos">240</span></a><span class="sd">        ----------</span>
+</span><span id="L-240"><a href="#L-240"><span class="linenos">240</span></a><span class="sd">        -------</span>
 </span><span id="L-241"><a href="#L-241"><span class="linenos">241</span></a><span class="sd">        numpy.array(float)</span>
 </span><span id="L-242"><a href="#L-242"><span class="linenos">242</span></a><span class="sd">            m/z domain after conversion from frequency</span>
 </span><span id="L-243"><a href="#L-243"><span class="linenos">243</span></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -407,16 +407,16 @@
 </span><span id="MassSpecCalc-15"><a href="#MassSpecCalc-15"><span class="linenos"> 15</span></a><span class="sd">    available to the instantiated mass spectrum class object</span>
 </span><span id="MassSpecCalc-16"><a href="#MassSpecCalc-16"><span class="linenos"> 16</span></a>
 </span><span id="MassSpecCalc-17"><a href="#MassSpecCalc-17"><span class="linenos"> 17</span></a><span class="sd">    Parameters</span>
-</span><span id="MassSpecCalc-18"><a href="#MassSpecCalc-18"><span class="linenos"> 18</span></a><span class="sd">    -------</span>
+</span><span id="MassSpecCalc-18"><a href="#MassSpecCalc-18"><span class="linenos"> 18</span></a><span class="sd">    ----------</span>
 </span><span id="MassSpecCalc-19"><a href="#MassSpecCalc-19"><span class="linenos"> 19</span></a><span class="sd">    mass_spectrum : MassSpectrum</span>
 </span><span id="MassSpecCalc-20"><a href="#MassSpecCalc-20"><span class="linenos"> 20</span></a><span class="sd">        CoreMS mass spectrum object</span>
 </span><span id="MassSpecCalc-21"><a href="#MassSpecCalc-21"><span class="linenos"> 21</span></a>
 </span><span id="MassSpecCalc-22"><a href="#MassSpecCalc-22"><span class="linenos"> 22</span></a><span class="sd">    Attributes</span>
-</span><span id="MassSpecCalc-23"><a href="#MassSpecCalc-23"><span class="linenos"> 23</span></a><span class="sd">    --------</span>
+</span><span id="MassSpecCalc-23"><a href="#MassSpecCalc-23"><span class="linenos"> 23</span></a><span class="sd">    ----------</span>
 </span><span id="MassSpecCalc-24"><a href="#MassSpecCalc-24"><span class="linenos"> 24</span></a><span class="sd">    All Attributes are derivative from the MassSpecBase Class</span>
 </span><span id="MassSpecCalc-25"><a href="#MassSpecCalc-25"><span class="linenos"> 25</span></a>
 </span><span id="MassSpecCalc-26"><a href="#MassSpecCalc-26"><span class="linenos"> 26</span></a><span class="sd">    Methods</span>
-</span><span id="MassSpecCalc-27"><a href="#MassSpecCalc-27"><span class="linenos"> 27</span></a><span class="sd">    --------</span>
+</span><span id="MassSpecCalc-27"><a href="#MassSpecCalc-27"><span class="linenos"> 27</span></a><span class="sd">    -------</span>
 </span><span id="MassSpecCalc-28"><a href="#MassSpecCalc-28"><span class="linenos"> 28</span></a><span class="sd">    * check_mspeaks().</span>
 </span><span id="MassSpecCalc-29"><a href="#MassSpecCalc-29"><span class="linenos"> 29</span></a><span class="sd">        Check if the mspeaks attribute is populated</span>
 </span><span id="MassSpecCalc-30"><a href="#MassSpecCalc-30"><span class="linenos"> 30</span></a><span class="sd">    * sort_by_abundance().</span>
@@ -440,7 +440,7 @@
 </span><span id="MassSpecCalc-48"><a href="#MassSpecCalc-48"><span class="linenos"> 48</span></a><span class="sd">        Includes protection against division by zero with explicit handling of edge cases.</span>
 </span><span id="MassSpecCalc-49"><a href="#MassSpecCalc-49"><span class="linenos"> 49</span></a>
 </span><span id="MassSpecCalc-50"><a href="#MassSpecCalc-50"><span class="linenos"> 50</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc-51"><a href="#MassSpecCalc-51"><span class="linenos"> 51</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc-51"><a href="#MassSpecCalc-51"><span class="linenos"> 51</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc-52"><a href="#MassSpecCalc-52"><span class="linenos"> 52</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="MassSpecCalc-53"><a href="#MassSpecCalc-53"><span class="linenos"> 53</span></a><span class="sd">            Report the RMS error of the assigned peaks. Default is False.</span>
 </span><span id="MassSpecCalc-54"><a href="#MassSpecCalc-54"><span class="linenos"> 54</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -546,7 +546,7 @@
 </span><span id="MassSpecCalc-154"><a href="#MassSpecCalc-154"><span class="linenos">154</span></a><span class="sd">        The function returns a percentage, not a percentile, so the name has been corrected.</span>
 </span><span id="MassSpecCalc-155"><a href="#MassSpecCalc-155"><span class="linenos">155</span></a>
 </span><span id="MassSpecCalc-156"><a href="#MassSpecCalc-156"><span class="linenos">156</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc-157"><a href="#MassSpecCalc-157"><span class="linenos">157</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc-157"><a href="#MassSpecCalc-157"><span class="linenos">157</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc-158"><a href="#MassSpecCalc-158"><span class="linenos">158</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="MassSpecCalc-159"><a href="#MassSpecCalc-159"><span class="linenos">159</span></a><span class="sd">            Report the error of the assigned peaks. Default is False.</span>
 </span><span id="MassSpecCalc-160"><a href="#MassSpecCalc-160"><span class="linenos">160</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -575,7 +575,7 @@
 </span><span id="MassSpecCalc-183"><a href="#MassSpecCalc-183"><span class="linenos">183</span></a><span class="sd">        Calls on the MSPeak object function to calculate the resolving power of a peak, this calcs for all peaks in a spectrum.</span>
 </span><span id="MassSpecCalc-184"><a href="#MassSpecCalc-184"><span class="linenos">184</span></a>
 </span><span id="MassSpecCalc-185"><a href="#MassSpecCalc-185"><span class="linenos">185</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc-186"><a href="#MassSpecCalc-186"><span class="linenos">186</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc-186"><a href="#MassSpecCalc-186"><span class="linenos">186</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc-187"><a href="#MassSpecCalc-187"><span class="linenos">187</span></a><span class="sd">        T : float</span>
 </span><span id="MassSpecCalc-188"><a href="#MassSpecCalc-188"><span class="linenos">188</span></a><span class="sd">            transient time</span>
 </span><span id="MassSpecCalc-189"><a href="#MassSpecCalc-189"><span class="linenos">189</span></a><span class="sd">        B : float</span>
@@ -595,7 +595,7 @@
 </span><span id="MassSpecCalc-203"><a href="#MassSpecCalc-203"><span class="linenos">203</span></a><span class="w">        </span><span class="sd">&quot;&quot;&quot;Ledford equation for converting frequency(Hz) to m/z</span>
 </span><span id="MassSpecCalc-204"><a href="#MassSpecCalc-204"><span class="linenos">204</span></a>
 </span><span id="MassSpecCalc-205"><a href="#MassSpecCalc-205"><span class="linenos">205</span></a><span class="sd">        Returns</span>
-</span><span id="MassSpecCalc-206"><a href="#MassSpecCalc-206"><span class="linenos">206</span></a><span class="sd">        ----------</span>
+</span><span id="MassSpecCalc-206"><a href="#MassSpecCalc-206"><span class="linenos">206</span></a><span class="sd">        -------</span>
 </span><span id="MassSpecCalc-207"><a href="#MassSpecCalc-207"><span class="linenos">207</span></a><span class="sd">        mz_domain : numpy array</span>
 </span><span id="MassSpecCalc-208"><a href="#MassSpecCalc-208"><span class="linenos">208</span></a><span class="sd">            m/z domain after conversion from frequency</span>
 </span><span id="MassSpecCalc-209"><a href="#MassSpecCalc-209"><span class="linenos">209</span></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -630,7 +630,7 @@
 </span><span id="MassSpecCalc-238"><a href="#MassSpecCalc-238"><span class="linenos">238</span></a>
 </span><span id="MassSpecCalc-239"><a href="#MassSpecCalc-239"><span class="linenos">239</span></a>
 </span><span id="MassSpecCalc-240"><a href="#MassSpecCalc-240"><span class="linenos">240</span></a><span class="sd">        Returns</span>
-</span><span id="MassSpecCalc-241"><a href="#MassSpecCalc-241"><span class="linenos">241</span></a><span class="sd">        ----------</span>
+</span><span id="MassSpecCalc-241"><a href="#MassSpecCalc-241"><span class="linenos">241</span></a><span class="sd">        -------</span>
 </span><span id="MassSpecCalc-242"><a href="#MassSpecCalc-242"><span class="linenos">242</span></a><span class="sd">        numpy.array(float)</span>
 </span><span id="MassSpecCalc-243"><a href="#MassSpecCalc-243"><span class="linenos">243</span></a><span class="sd">            m/z domain after conversion from frequency</span>
 </span><span id="MassSpecCalc-244"><a href="#MassSpecCalc-244"><span class="linenos">244</span></a><span class="sd">        &quot;&quot;&quot;</span>
@@ -764,7 +764,7 @@ Calculate the weight average molecular weight</li>
 </span><span id="MassSpecCalc.percentage_assigned-48"><a href="#MassSpecCalc.percentage_assigned-48"><span class="linenos"> 48</span></a><span class="sd">        Includes protection against division by zero with explicit handling of edge cases.</span>
 </span><span id="MassSpecCalc.percentage_assigned-49"><a href="#MassSpecCalc.percentage_assigned-49"><span class="linenos"> 49</span></a>
 </span><span id="MassSpecCalc.percentage_assigned-50"><a href="#MassSpecCalc.percentage_assigned-50"><span class="linenos"> 50</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc.percentage_assigned-51"><a href="#MassSpecCalc.percentage_assigned-51"><span class="linenos"> 51</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc.percentage_assigned-51"><a href="#MassSpecCalc.percentage_assigned-51"><span class="linenos"> 51</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc.percentage_assigned-52"><a href="#MassSpecCalc.percentage_assigned-52"><span class="linenos"> 52</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="MassSpecCalc.percentage_assigned-53"><a href="#MassSpecCalc.percentage_assigned-53"><span class="linenos"> 53</span></a><span class="sd">            Report the RMS error of the assigned peaks. Default is False.</span>
 </span><span id="MassSpecCalc.percentage_assigned-54"><a href="#MassSpecCalc.percentage_assigned-54"><span class="linenos"> 54</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -921,7 +921,7 @@ where rms_error is None if no assigned peaks exist</li>
 </span><span id="MassSpecCalc.percentile_assigned-154"><a href="#MassSpecCalc.percentile_assigned-154"><span class="linenos">154</span></a><span class="sd">        The function returns a percentage, not a percentile, so the name has been corrected.</span>
 </span><span id="MassSpecCalc.percentile_assigned-155"><a href="#MassSpecCalc.percentile_assigned-155"><span class="linenos">155</span></a>
 </span><span id="MassSpecCalc.percentile_assigned-156"><a href="#MassSpecCalc.percentile_assigned-156"><span class="linenos">156</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc.percentile_assigned-157"><a href="#MassSpecCalc.percentile_assigned-157"><span class="linenos">157</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc.percentile_assigned-157"><a href="#MassSpecCalc.percentile_assigned-157"><span class="linenos">157</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc.percentile_assigned-158"><a href="#MassSpecCalc.percentile_assigned-158"><span class="linenos">158</span></a><span class="sd">        report_error: bool, optional</span>
 </span><span id="MassSpecCalc.percentile_assigned-159"><a href="#MassSpecCalc.percentile_assigned-159"><span class="linenos">159</span></a><span class="sd">            Report the error of the assigned peaks. Default is False.</span>
 </span><span id="MassSpecCalc.percentile_assigned-160"><a href="#MassSpecCalc.percentile_assigned-160"><span class="linenos">160</span></a><span class="sd">        mute_output: bool, optional</span>
@@ -986,7 +986,7 @@ Override the verbose setting. Default is False.</li>
 </span><span id="MassSpecCalc.resolving_power_calc-183"><a href="#MassSpecCalc.resolving_power_calc-183"><span class="linenos">183</span></a><span class="sd">        Calls on the MSPeak object function to calculate the resolving power of a peak, this calcs for all peaks in a spectrum.</span>
 </span><span id="MassSpecCalc.resolving_power_calc-184"><a href="#MassSpecCalc.resolving_power_calc-184"><span class="linenos">184</span></a>
 </span><span id="MassSpecCalc.resolving_power_calc-185"><a href="#MassSpecCalc.resolving_power_calc-185"><span class="linenos">185</span></a><span class="sd">        Parameters</span>
-</span><span id="MassSpecCalc.resolving_power_calc-186"><a href="#MassSpecCalc.resolving_power_calc-186"><span class="linenos">186</span></a><span class="sd">        -----------</span>
+</span><span id="MassSpecCalc.resolving_power_calc-186"><a href="#MassSpecCalc.resolving_power_calc-186"><span class="linenos">186</span></a><span class="sd">        ----------</span>
 </span><span id="MassSpecCalc.resolving_power_calc-187"><a href="#MassSpecCalc.resolving_power_calc-187"><span class="linenos">187</span></a><span class="sd">        T : float</span>
 </span><span id="MassSpecCalc.resolving_power_calc-188"><a href="#MassSpecCalc.resolving_power_calc-188"><span class="linenos">188</span></a><span class="sd">            transient time</span>
 </span><span id="MassSpecCalc.resolving_power_calc-189"><a href="#MassSpecCalc.resolving_power_calc-189"><span class="linenos">189</span></a><span class="sd">        B : float</span>
