@@ -537,12 +537,8 @@ class MolecularFormulaCalc:
         mz_keys = list(dict_mz_abund_exp)
         mz_keys.extend(mz for mz in dict_mz_abund_ref if mz not in dict_mz_abund_exp)
 
-        exp_abun = array(
-            [dict_mz_abund_exp.get(mz) for mz in mz_keys], dtype=float
-        )
-        ref_abun = array(
-            [dict_mz_abund_ref.get(mz) for mz in mz_keys], dtype=float
-        )
+        exp_abun = array([dict_mz_abund_exp.get(mz) for mz in mz_keys], dtype=float)
+        ref_abun = array([dict_mz_abund_ref.get(mz) for mz in mz_keys], dtype=float)
         exp_abun[isnan(exp_abun)] = 1e-10
         ref_abun[isnan(ref_abun)] = 1e-10
 
