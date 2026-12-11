@@ -59,7 +59,7 @@ class MZMLSpectraParser(SpectraParserInterface):
     * get_creation_time().
         Return the creation time of the mzML file as a datetime object.
 
-    Inherits from ThermoBaseClass and SpectraParserInterface
+    Inherits from SpectraParserInterface.
     """
 
     def __init__(

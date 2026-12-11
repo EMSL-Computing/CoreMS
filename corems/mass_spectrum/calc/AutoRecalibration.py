@@ -39,7 +39,7 @@ class HighResRecalibration:
         The range of the prior distribution (ppm). The default is 15.
 
     Methods
-    --------
+    -------
     * determine_error_boundaries(). Determine the error boundaries for recalibration space.
 
     Notes

@@ -59,7 +59,6 @@ class MassListBaseClass:
     * load_settings(mass_spec_obj, output_parameters). Loads the settings for the mass spectrum.
     * get_output_parameters(polarity, scan_index=0). Returns the output parameters for the mass spectrum.
     * clean_data_frame(dataframe). Cleans the data frame by removing columns that are not in the expected columns set.
-
     """
 
     def __init__(
@@ -122,11 +121,13 @@ class MassListBaseClass:
         self._parameters = instance_DataInputSetting
 
     def set_parameter_from_toml(self, parameters_path):
+        """Sets the data input settings from a TOML file."""
         self._parameters = load_and_set_toml_parameters_class(
             "DataInput", self.parameters, parameters_path=parameters_path
         )
 
     def set_parameter_from_json(self, parameters_path):
+        """Sets the data input settings from a JSON file."""
         self._parameters = load_and_set_parameters_class(
             "DataInput", self.parameters, parameters_path=parameters_path
         )
@@ -152,12 +153,12 @@ class MassListBaseClass:
         Detects the encoding of a file.
 
         Parameters
-        --------
+        ----------
         file_location : str
             The location of the file to be analyzed.
 
         Returns
-        --------
+        -------
         str
             The detected encoding of the file.
         """

@@ -139,7 +139,7 @@ class MSParameters:
         if True, the class will be instantiated with the default values, otherwise the current values will be used. Default is False.
 
     Attributes
-    -----------
+    ----------
     molecular_search: MolecularFormulaSearchSettings
         MolecularFormulaSearchSettings object
     transient: TransientSetting
@@ -236,7 +236,7 @@ class GCMSParameters:
         if True, the class will be instantiated with the default values, otherwise the current values will be used. Default is False.
 
     Attributes
-    -----------
+    ----------
     molecular_search: MolecularFormulaSearchSettings
         MolecularFormulaSearchSettings object
     gc_ms: GasChromatographSetting
@@ -299,7 +299,7 @@ class LCMSParameters:
         if True, the class will be instantiated with the default values, otherwise the current values will be used. Default is False.
 
     Attributes
-    -----------
+    ----------
     lc_ms: LiquidChromatographSetting
         LiquidChromatographSetting object
     mass_spectrum: dict
@@ -427,7 +427,7 @@ class LCMSCollectionParameters:
         Default is False.
 
     Attributes
-    -----------
+    ----------
     lcms_collection: LCMSCollectionSettings
         LCMSCollectionSettings object
 

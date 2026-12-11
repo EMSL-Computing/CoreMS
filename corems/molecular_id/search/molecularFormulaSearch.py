@@ -87,7 +87,6 @@ class SearchMolecularFormulas:
         Search for molecular formulas in the mass spectrum.
     * ion_charges_for_search().
         Build the signed charge tuple from polarity and absolute min/max settings.
-
     """
 
     def __init__(
@@ -805,7 +804,7 @@ class SearchMolecularFormulaWorker:
             The method, by default 'ppm'.
 
         Raises
-        -------
+        ------
         Exception
             If the method is not ppm or ppb.
 

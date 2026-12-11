@@ -12,7 +12,6 @@ class MolecularFormulaSearchFilters:
         Check if the number of peaks per class meets the minimum requirement.
     * filter_isotopologue(ms_peak_indexes, mass_spectrum_obj).
         Apply isotopologue filter to the mass spectrum.
-
     """
 
     @staticmethod
@@ -59,7 +58,7 @@ class MolecularFormulaSearchFilters:
         """Check if the number of peaks per class meets the minimum requirement.
 
         Parameters
-        --------
+        ----------
         ms_peak_indexes : list
             List of peak indexes and their associated molecular formula objects.
         mass_spectrum_obj : MassSpectrum
@@ -79,14 +78,14 @@ class MolecularFormulaSearchFilters:
         """Apply isotopologue filter to the mass spectrum.
 
         Parameters
-        --------
+        ----------
         ms_peak_indexes : list
             List of peak indexes and their associated molecular formula objects.
         mass_spectrum_obj : MassSpectrum
             The mass spectrum object.
 
         Returns
-        ------------
+        -------
         filtered_ms_peak_indexes : list
             List of peak indexes and their associated molecular formula objects after applying the isotopologue filter.
         """

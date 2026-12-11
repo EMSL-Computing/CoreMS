@@ -38,7 +38,6 @@ class FreqDomain_Calibration:
         Perform Ledford calibration.
     * step_fit(steps=4).
         Perform step fit calibration.
-
     """
 
     def __init__(self, mass_spectrum, selected_mass_peaks, include_isotopologue=False):

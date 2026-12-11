@@ -118,6 +118,7 @@ class MassSpecBase(MassSpecCalc, KendrickGrouping):
     Methods
     -------
     * process_mass_spec(). Main function to process the mass spectrum,
+
     including calculating the noise threshold, peak picking, and resetting the MSpeak indexes.
 
     See also: MassSpecCentroid(), MassSpecfromFreq(), MassSpecProfile()
@@ -1381,7 +1382,7 @@ class MassSpecProfile(MassSpecBase):
         A list of mass peaks.
 
     Methods
-    ----------
+    -------
     * process_mass_spec(). Process the mass spectrum.
 
     see also: MassSpecBase(), MassSpecfromFreq(), MassSpecCentroid()
@@ -1438,7 +1439,7 @@ class MassSpecfromFreq(MassSpecBase):
     See Also: all the attributes of MassSpecBase class
 
     Methods
-    ----------
+    -------
     * _set_mz_domain().
         calculates the m_z based on the setting of d_params
     * process_mass_spec().  Process the mass spectrum.
@@ -1567,7 +1568,7 @@ class MassSpecCentroid(MassSpecBase):
 
 
     Methods
-    ----------
+    -------
     * process_mass_spec().
         Process the mass spectrum. Overriden from MassSpecBase. Populates the _mspeaks list with MSpeaks class using the centroid data.
     * __simulate_profile__data__().

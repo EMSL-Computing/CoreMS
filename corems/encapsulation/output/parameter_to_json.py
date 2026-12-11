@@ -43,7 +43,7 @@ def dump_all_settings_json(filename="SettingsCoreMS.json", file_path=None):
     """
     Write JSON file into current directory with all the default settings for the CoreMS package.
 
-    Parameters:
+    Parameters
     ----------
     filename : str, optional
         The name of the JSON file to be created. Default is 'SettingsCoreMS.json'.

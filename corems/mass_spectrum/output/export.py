@@ -131,7 +131,6 @@ class HighResMassSpecExport(Thread):
         Returns the mass spectrum data as a list of dictionaries.
     * get_list_dict_data(mass_spectrum, include_no_match=True, include_isotopologues=True, isotopologue_inline=True, no_match_inline=False, is_hdf5=False).
         Returns the mass spectrum data as a list of dictionaries.
-
     """
 
     def __init__(self, out_file_path, mass_spectrum, output_type="excel"):

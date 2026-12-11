@@ -82,8 +82,6 @@ class HeteroAtoms(Base):
         Returns the heteroAtoms class as a dictionary.
     * halogens_count()
         Returns the number of halogens as a float.
-
-
     """
 
     __tablename__ = "heteroAtoms"
@@ -99,6 +97,7 @@ class HeteroAtoms(Base):
     )
 
     def __repr__(self):
+        """Returns the string representation of the object."""
         return "<HeteroAtoms Model {} class {}>".format(self.id, self.name)
 
     @hybrid_property
@@ -137,7 +136,6 @@ class CarbonHydrogen(Base):
         Returns the number of hydrogen atoms as a float.
     * dbe()
         Returns the double bond equivalent as a float.
-
     """
 
     __tablename__ = "carbonHydrogen"
@@ -222,9 +220,6 @@ class MolecularFormulaLink(Base):
         Returns the m/z of the protonated ion as a float.
     * _radical_mz(ion_charge)
         Returns the m/z of the radical ion as a float.
-
-
-
     """
 
     __tablename__ = "molecularformula"
@@ -363,10 +358,10 @@ class MolForm_SQL:
         Closes the database.
     * add_engine_pidguard(engine)
         Adds multiprocessing guards.
-
     """
 
     def __init__(self, url=None, echo=False):
+        """Initializes the database."""
         self.engine = self.init_engine(url)
 
         self.add_engine_pidguard(self.engine)
@@ -742,7 +737,7 @@ class MolForm_SQL:
         """Deletes all molecular formulas from the database.
 
         Notes
-        -------
+        -----
         Careful, this will delete the entire database table
 
         """

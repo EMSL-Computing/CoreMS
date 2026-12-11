@@ -22,7 +22,7 @@ class ReadBrukerSolarix(object):
         the full path of the .d folder
 
     Attributes
-    --------
+    ----------
     d_directory_location : str
         the full path of the .d folder
     file_location : str
@@ -49,7 +49,6 @@ class ReadBrukerSolarix(object):
         Read and set the correct frequency limits for the spectrum
     * get_excite_sweep_range(filename).
         Determine excitation sweep range from ExciteSweep file
-
     """
 
     def __enter__(self):
@@ -205,7 +204,7 @@ class ReadBrukerSolarix(object):
         """Function to read and set the correct frequency limits for the spectrum
 
         Notes
-        --------
+        -----
         This is using the excitation limits from the apexAcquisition.method file,
         which may not match the intended detection limits in edge cases.
         In default acquisitions, excitation and detection are the same.

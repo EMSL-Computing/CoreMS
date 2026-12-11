@@ -3996,7 +3996,7 @@ class LCMSCollectionCalculations:
         contain that number of mass features
 
         Parameters
-        -----------
+        ----------
         return_fig : bool, optional
             If True, return the open figure (caller owns lifecycle).
             Default is False.
@@ -4005,7 +4005,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             The figure if ``return_fig`` is True; otherwise None.
 
@@ -4035,7 +4035,7 @@ class LCMSCollectionCalculations:
         density of mass features, NOT INTENSITY
 
         Parameters
-        -----------
+        ----------
         alpha :  float
             Desired transparency for plotted m/z features.  Defaults to 0.75.
         s : float
@@ -4048,7 +4048,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of all the m/z
             features identified in the collection if ``return_fig`` is True;
@@ -4083,7 +4083,7 @@ class LCMSCollectionCalculations:
         with option ('show_all') of leaving the individual m/z features in the figure.
 
         Parameters
-        -----------
+        ----------
         xb :  float
             Desired starting scan time value for the x-axis. Defaults to 0.
         xt : float
@@ -4102,7 +4102,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A scalable figure that overlays the consensus features over all the
             m/z features identified in the collection if ``return_fig`` is True;
@@ -4919,6 +4919,23 @@ class LCMSCollectionCalculations:
             return sample.mass_features
 
     def add_sparse_distance_matrix(self, features):
+        """Store pairwise distances between mass features from different samples.
+
+        Distance uses m/z and aligned retention time, scaled by the consensus
+        tolerances. Pairs from the same sample are masked out. The matrix is
+        stored on ``_sparse_distance_matrix``.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame or None
+            Mass-feature rows with ``mz`` and ``scan_time_aligned``. When
+            ``sample_id`` is present, same-sample pairs are excluded. None
+            leaves the stored matrix unchanged.
+
+        Returns
+        -------
+        None
+        """
         if features is None:
             return None
         else:
@@ -5036,6 +5053,18 @@ class LCMSCollectionCalculations:
         self._sparse_distance_matrix = distances
 
     def evaluate_clusters_for_repeats(self, features):
+        """Find consensus clusters that fall inside each other's tolerances.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame
+            Mass-feature table. Unused until this method is implemented.
+
+        Raises
+        ------
+        NotImplementedError
+            This method is not implemented.
+        """
         raise NotImplementedError("evaluate_clusters_for_repeats not implemented yet")
         summary_df = self.cluster_summary_dataframe.copy()
 
@@ -5128,6 +5157,23 @@ class LCMSCollectionCalculations:
         return result_dict
 
     def check_merge(self, parent_features, child, features):
+        """Sample ids shared by a parent cluster and a child cluster.
+
+        Parameters
+        ----------
+        parent_features : pandas.DataFrame
+            Rows for the parent cluster. Must include ``sample_id``.
+        child : int
+            Child cluster id.
+        features : pandas.DataFrame
+            Mass-feature table with ``cluster`` and ``sample_id``.
+
+        Returns
+        -------
+        numpy.ndarray
+            Sample ids present in both clusters. Empty when the clusters can
+            be merged without assigning one sample twice.
+        """
         # Grab the features of the parent and children
         child_features = features[features["cluster"] == child]
 
@@ -5139,6 +5185,23 @@ class LCMSCollectionCalculations:
         return overlap
 
     def cluster_mass_features_agg_cluster(self, features):
+        """Assign a cluster id to each mass feature.
+
+        Clustering uses complete-linkage agglomerative clustering on the
+        distances from ``add_sparse_distance_matrix``. A failed fit gives
+        each row its own cluster.
+
+        Parameters
+        ----------
+        features : pandas.DataFrame or None
+            Mass-feature rows passed to the distance calculation. None is
+            returned unchanged.
+
+        Returns
+        -------
+        pandas.DataFrame or None
+            Copy of ``features`` with a ``cluster`` column, or None.
+        """
         if features is None:
             return None
 
@@ -5182,7 +5245,7 @@ class LCMSCollectionCalculations:
         smallest clusters are light gray.
 
         Parameters
-        -----------
+        ----------
         clu :  integer
             A cluster ID that exists in self.mass_features_dataframe
         return_fig : bool, optional
@@ -5193,7 +5256,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying a scan time vs m/z scatterplot of small region
             around a given cluster with the ten largest clusters in the region
@@ -5285,7 +5348,7 @@ class LCMSCollectionCalculations:
         clustering dimension across all clusters
 
         Parameters
-        -----------
+        ----------
         dim_list :  list
             List of strings describing dimensions that can be used in
             clustering. Available list items:
@@ -5308,7 +5371,7 @@ class LCMSCollectionCalculations:
             the figure is closed after saving and ``plt.show()`` is not called.
 
         Returns
-        --------
+        -------
         matplotlib.figure.Figure or None
             A figure displaying the frequency of outlier occurrences across all
             clusters in the provided measurement dimensions if ``return_fig`` is

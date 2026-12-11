@@ -72,7 +72,6 @@ class TransientCalculations(object):
         Perform magnitude mode FT of the transient
     * correct_dc_offset().
         [Not Yet Implemented] Correct the DC offset of the transient
-
     """
 
     def cal_transient_time(self):

@@ -87,7 +87,6 @@ class HeteroatomsClassification(Mapping):
         Returns a list of abundance for all classes.
     * mz_exp_all().
         Returns a list of mz for all classes.
-
     """
 
     # Group mass spectrum data by heteroatom classes (Nn, Oo, Ss, NnOo, NnSs, etc..)

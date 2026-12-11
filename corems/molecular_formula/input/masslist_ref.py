@@ -42,7 +42,6 @@ class MolecularFormulaLinkProxy:
     -------
     * to_dict().
         return molecular formula dictionary
-
     """
 
     def __init__(self, molecular_formula, mz):
@@ -55,6 +54,7 @@ class MolecularFormulaLinkProxy:
         self.formula_dict = molecular_formula.to_dict()
 
     def to_dict(self):
+        """Return molecular formula dictionary."""
         return self.formula_dict
 
 

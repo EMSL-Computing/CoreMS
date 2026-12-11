@@ -319,8 +319,8 @@ def find_minima(index, tic, right=True):
     """
     Find the index of the local minima in the given time-of-flight (TOF) intensity array.
 
-    Parameters:
-    -----------
+    Parameters
+    ----------
     index: int
         The starting index to search for the minima.
     tic: list
@@ -328,8 +328,8 @@ def find_minima(index, tic, right=True):
     right : bool, optional
         Determines the direction of the search. If True, search to the right of the index. If False, search to the left of the index. Default is True.
 
-    Returns:
-    --------
+    Returns
+    -------
     int
         The index of the local minima in the TIC  array.
     """
@@ -617,7 +617,7 @@ def smooth_signal(x, window_len, window, pol_order, implemented_smooth_method):
     y: array
         the smoothed signal
 
-    Notes:
+    Notes
     -----
     See also: numpy.hanning, numpy.hamming, numpy.bartlett, numpy.blackman, numpy.convolve
     scipy.signal.savgol_filter

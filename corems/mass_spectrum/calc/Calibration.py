@@ -55,8 +55,6 @@ class MzDomainCalibration:
         Recalibration function.
     * recalibrate_mass_spectrum(cal_peaks_mz, cal_refs_mz, order=1, diagnostic=False).
         Main recalibration function which uses a robust linear regression.
-
-
     """
 
     def __init__(self, mass_spectrum, ref_masslist, mzsegment=None):

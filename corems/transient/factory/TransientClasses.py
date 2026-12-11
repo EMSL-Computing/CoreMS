@@ -80,9 +80,6 @@ class Transient(TransientCalculations):
         Set the processing parameters from a toml file
     * set_parameter_from_json(parameters_path).
         Set the processing parameters from a json file
-
-
-
     """
 
     def __init__(self, data, d_params):
