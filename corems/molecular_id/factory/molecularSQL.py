@@ -312,6 +312,113 @@ class MolecularFormulaLink(Base):
         return "<MolecularFormulaLink Model {}>".format(self.formula_string)
 
 
+_CLASS_DICTS = {}
+
+
+def _class_dict(classe):
+    """Parsed heteroatom class JSON, cached per class string (treat as read-only)."""
+    d = _CLASS_DICTS.get(classe)
+    if d is None:
+        d = _CLASS_DICTS[classe] = json.loads(classe)
+    return d
+
+
+class _Related:
+    """Plain stand-in for a related row (``carbonHydrogen`` or ``heteroAtoms``)."""
+
+    __slots__ = ("id", "C", "H", "name")
+
+    def __init__(self, id, C=None, H=None, name=None):
+        self.id, self.C, self.H, self.name = id, C, H, name
+
+    def __repr__(self):
+        return f"<Related id={self.id} C={self.C} H={self.H} name={self.name}>"
+
+
+class FormulaRecord:
+    """A molecular formula row read from the formula database, without the ORM.
+
+    ``MolForm_SQL.get_dict_by_classes`` returns these instead of
+    ``MolecularFormulaLink`` objects: building ORM objects for every row was most
+    of the formula-database load time. Same attributes and methods as
+    ``MolecularFormulaLink`` (``heteroAtoms_id``, ``carbonHydrogen_id``, ``mass``,
+    ``DBE``, ``C``, ``H``, ``classe``, ``to_dict``, ``formula_string``,
+    ``classe_string``, ``_protonated_mz``, ``_radical_mz``, ``_adduct_mz``), with
+    the same arithmetic, so results are identical. ``carbonHydrogen`` and
+    ``heteroAtoms`` are plain objects holding the related row's id and values,
+    not ORM rows. Records are not attached to a session.
+    """
+
+    __slots__ = (
+        "heteroAtoms_id",
+        "carbonHydrogen_id",
+        "mass",
+        "DBE",
+        "C",
+        "H",
+        "classe",
+    )
+
+    def __init__(self, heteroAtoms_id, carbonHydrogen_id, mass, DBE, C, H, classe):
+        self.heteroAtoms_id = heteroAtoms_id
+        self.carbonHydrogen_id = carbonHydrogen_id
+        self.mass = mass
+        self.DBE = DBE
+        self.C = C
+        self.H = H
+        self.classe = classe
+
+    @property
+    def carbonHydrogen(self):
+        return _Related(self.carbonHydrogen_id, C=self.C, H=self.H)
+
+    @property
+    def heteroAtoms(self):
+        return _Related(self.heteroAtoms_id, name=self.classe)
+
+    def to_dict(self):
+        """Returns the molecular formula as a dictionary (a new dict per call)."""
+        carbon = {"C": self.C, "H": self.H}
+        if self.classe == '{"HC": ""}':
+            return carbon
+        return {**carbon, **_class_dict(self.classe)}
+
+    @property
+    def formula_string(self):
+        """Returns the molecular formula as a string."""
+        class_dict = self.to_dict()
+        return " ".join([atom + str(class_dict[atom]) for atom in class_dict]).strip()
+
+    @property
+    def classe_string(self):
+        """Returns the heteroAtoms class as a string."""
+        class_dict = _class_dict(self.classe)
+        return " ".join([atom + str(class_dict[atom]) for atom in class_dict]).strip()
+
+    def _adduct_mz(self, ion_charge, adduct_atom):
+        """Returns the m/z of the adduct ion as a float."""
+        return (
+            self.mass
+            + (Atoms.atomic_masses.get(adduct_atom))
+            + (ion_charge * -1 * Atoms.electron_mass)
+        ) / abs(ion_charge)
+
+    def _protonated_mz(self, ion_charge):
+        """Returns the m/z of the protonated ion as a float."""
+        return (
+            self.mass
+            + (ion_charge * Atoms.atomic_masses.get("H"))
+            + (ion_charge * -1 * Atoms.electron_mass)
+        ) / abs(ion_charge)
+
+    def _radical_mz(self, ion_charge):
+        """Returns the m/z of the radical ion as a float."""
+        return (self.mass + (ion_charge * -1 * Atoms.electron_mass)) / abs(ion_charge)
+
+    def __repr__(self):
+        return "<FormulaRecord {}>".format(self.formula_string)
+
+
 class MolForm_SQL:
     """MolForm_SQL class for the SQLite database.
 
@@ -516,8 +623,17 @@ class MolForm_SQL:
             sqlalchemy.orm.query.Query
                 The query.
             """
+            # plain columns, not ORM entities: rows become FormulaRecord objects
             base_query = (
-                self.session.query(MolecularFormulaLink, CarbonHydrogen, HeteroAtoms)
+                self.session.query(
+                    MolecularFormulaLink.heteroAtoms_id,
+                    MolecularFormulaLink.carbonHydrogen_id,
+                    MolecularFormulaLink.mass,
+                    MolecularFormulaLink.DBE,
+                    CarbonHydrogen.C,
+                    CarbonHydrogen.H,
+                    HeteroAtoms.name,
+                )
                 .filter(MolecularFormulaLink.carbonHydrogen_id == CarbonHydrogen.id)
                 .filter(MolecularFormulaLink.heteroAtoms_id == HeteroAtoms.id)
             )
@@ -566,7 +682,7 @@ class MolForm_SQL:
             Parameters
             ----------
             formulas : sqlalchemy.orm.query.Query
-                The query.
+                The query (rows of plain column values).
             ion_type : str
                 The ion type.
             ion_charge : int
@@ -593,15 +709,16 @@ class MolForm_SQL:
                 elif ion_type == Labels.adduct_ion and adduct_atom:
                     return int(formula_obj._adduct_mz(ion_charge, adduct_atom))
 
-            for formula_obj, ch_obj, classe_obj in tqdm.tqdm(
+            for row in tqdm.tqdm(
                 formulas, desc="Loading molecular formula database", disable=not verbose
             ):
+                formula_obj = FormulaRecord(*row)
                 nominal_mz = nominal_mass_by_ion_type(formula_obj)
 
                 if self.type != "normal":
                     if nominal_mz not in nominal_mzs:
                         continue
-                classe = classe_obj.name
+                classe = formula_obj.classe
 
                 # classe_str = formula.classe_string
 
