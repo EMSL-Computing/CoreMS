@@ -786,14 +786,18 @@ class MolForm_SQL:
             dict_res = {}
             if adducts:
                 for atom in adducts:
+                    # filter each atom from the unfiltered base query so that
+                    # later atoms are not also filtered by earlier atoms' m/z
                     if self.type == "normal":
-                        query = query.filter(
+                        atom_query = query.filter(
                             func.floor(
                                 MolecularFormulaLink._adduct_mz(ion_charge, atom)
                             ).in_(nominal_mzs)
                         )
+                    else:
+                        atom_query = query
                     dict_res[atom] = add_dict_formula(
-                        query, ion_type, ion_charge, adduct_atom=atom
+                        atom_query, ion_type, ion_charge, adduct_atom=atom
                     )
                 return dict_res
         # dump all objs to memory

@@ -16,7 +16,10 @@ from corems.molecular_id.factory.molecularSQL import (
     psycopg3_url,
 )
 from corems.molecular_id.input.nistMSI import ReadNistMSI
-from corems.encapsulation.factory.processingSetting  import MolecularFormulaSearchSettings
+from corems.encapsulation.factory.processingSetting import (
+    MolecularFormulaSearchSettings,
+)
+
 
 def test_nist_to_sql():
 
@@ -25,17 +28,20 @@ def test_nist_to_sql():
     sqlLite_obj = ReadNistMSI(file_location).get_sqlLite_obj()
 
     try:
-        response = sqlLite_obj.query_min_max_ri((1637.30, 1638.30)) 
+        response = sqlLite_obj.query_min_max_ri((1637.30, 1638.30))
         assert len(response) == 6
 
-        response = sqlLite_obj.query_min_max_rt((17.111, 18.111))          
+        response = sqlLite_obj.query_min_max_rt((17.111, 18.111))
         assert len(response) == 137
 
-        response = sqlLite_obj.query_min_max_ri_and_rt((1637.30, 1638.30),(17.111, 18.111)) 
+        response = sqlLite_obj.query_min_max_ri_and_rt(
+            (1637.30, 1638.30), (17.111, 18.111)
+        )
         assert len(response) == 6
     finally:
         sqlLite_obj.session.close()
         sqlLite_obj.engine.dispose()
+
 
 def test_query_sql(tmp_path):
     url = f"sqlite:///{tmp_path / 'molformulas.sqlite'}"
@@ -107,6 +113,50 @@ def test_dict_by_classes_records_match_orm_rows(tmp_path):
         sqldb.close()
 
 
+def test_adduct_query_filters_each_atom_independently(tmp_path):
+    """The SQL-side ("normal") adduct filter must not carry over between atoms (#301).
+
+    The SQLite path filters nominal m/z in Python; forcing ``type = "normal"`` on
+    the same database runs the Postgres-style SQL ``floor(...) IN`` filter instead.
+    Both must return the same Br adducts even when the Cl adduct nominal m/z of
+    those formulas is not among the requested nominal m/z values.
+    """
+    url = f"sqlite:///{tmp_path / 'molformulas.sqlite'}"
+    build = MolecularFormulaSearchSettings(
+        url_database=url,
+        usedAtoms={"C": (1, 20), "H": (4, 40), "O": (0, 4)},
+        verbose_processing=False,
+    )
+    query = MolecularFormulaSearchSettings(verbose_processing=False)
+    sqldb = MolForm_SQL(url=url)
+    try:
+        MolecularCombinations(sqldb).runworker(build, print_time=False)
+        links = sqldb.session.query(MolecularFormulaLink).all()
+        classes = sorted({link.classe for link in links})
+        nominal_mzs = sorted({int(link._adduct_mz(-1, "Br")) for link in links})
+        # some formulas must have their Cl adduct outside nominal_mzs, or the
+        # test cannot detect filters accumulating across atoms
+        assert any(int(link._adduct_mz(-1, "Cl")) not in nominal_mzs for link in links)
+
+        def br_formulas():
+            results = sqldb.get_dict_by_classes(
+                classes, Labels.adduct_ion, nominal_mzs, -1, query, adducts=["Cl", "Br"]
+            )
+            return {
+                (classe, mz): sorted(f.formula_string for f in formulas)
+                for classe, by_mz in results["Br"].items()
+                for mz, formulas in by_mz.items()
+            }
+
+        assert sqldb.type == "sqlite"
+        expected = br_formulas()
+        assert expected
+        sqldb.type = "normal"
+        assert br_formulas() == expected
+    finally:
+        sqldb.close()
+
+
 @pytest.mark.parametrize(
     "url, password, query",
     [
@@ -122,7 +172,13 @@ def test_dict_by_classes_records_match_orm_rows(tmp_path):
 def test_legacy_postgres_url_uses_psycopg(url, password, query):
     parsed = make_url(psycopg3_url(url))
     assert parsed.drivername == "postgresql+psycopg"
-    assert (parsed.username, parsed.password, parsed.host, parsed.port, parsed.database) == (
+    assert (
+        parsed.username,
+        parsed.password,
+        parsed.host,
+        parsed.port,
+        parsed.database,
+    ) == (
         "user",
         password,
         "host",
@@ -175,15 +231,16 @@ def test_formula_engines_rewrite_postgres_and_leave_sqlite():
         assert make_url(create.call_args.args[0]).drivername == "postgresql+psycopg"
         assert create.call_args.kwargs["poolclass"].__name__ == "QueuePool"
 
-    with patch(
-        "corems.molecular_id.factory.MolecularLookupTable.create_engine"
-    ) as create, patch(
-        "corems.molecular_id.factory.MolecularLookupTable.sessionmaker"
-    ) as sessionmaker:
+    with (
+        patch(
+            "corems.molecular_id.factory.MolecularLookupTable.create_engine"
+        ) as create,
+        patch(
+            "corems.molecular_id.factory.MolecularLookupTable.sessionmaker"
+        ) as sessionmaker,
+    ):
         create.return_value = MagicMock()
         sessionmaker.return_value.return_value = MagicMock()
         insert_database_worker(([], "postgres://user:pass@host:5432/db"))
         assert make_url(create.call_args.args[0]).drivername == "postgresql+psycopg"
         assert create.call_args.kwargs["isolation_level"] == "AUTOCOMMIT"
-
-   
