@@ -27,6 +27,9 @@ from sqlalchemy.sql.schema import UniqueConstraint
 
 from corems.encapsulation.constant import Atoms, Labels
 
+# psycopg (Postgres wire protocol) accepts at most 65535 bind parameters per statement.
+POSTGRES_MAX_BIND_PARAMS = 65535
+
 _PSYCOPG3_DRIVERS = {"postgresql", "postgres", "postgresql+psycopg2"}
 
 
@@ -431,7 +434,8 @@ class MolForm_SQL:
     type : str
         The type of database.
     chunks_count : int
-        The number of chunks to use when querying the database.
+        The maximum number of rows per multi-row insert statement. Postgres
+        inserts are further capped per table by `insert_chunk_size`.
 
     Methods
     -------
@@ -445,6 +449,8 @@ class MolForm_SQL:
         Commits the session.
     * init_engine(url)
         Initializes the SQLAlchemy engine.
+    * insert_chunk_size(table)
+        Returns the number of rows per insert statement for a table.
     * __enter__()
 
     * get_dict_by_classes(classes, ion_type, nominal_mzs, ion_charge, molecular_search_settings, adducts=None)
@@ -564,6 +570,30 @@ class MolForm_SQL:
             engine = create_engine(url, echo=False, isolation_level="AUTOCOMMIT")
 
         return engine  # poolclass=NullPool
+
+    def insert_chunk_size(self, table):
+        """Returns the number of rows per multi-row insert statement for a table.
+
+        A multi-row ``INSERT ... VALUES`` binds one parameter per column per
+        row, and psycopg (Postgres) rejects statements with more than
+        `POSTGRES_MAX_BIND_PARAMS` parameters. For Postgres the row count is
+        therefore capped so that ``rows * n_columns`` stays within that limit.
+        SQLite uses `chunks_count` unchanged.
+
+        Parameters
+        ----------
+        table : sqlalchemy.Table
+            The table being inserted into, e.g.
+            ``MolecularFormulaLink.__table__``.
+
+        Returns
+        -------
+        int
+            The maximum number of rows per insert statement.
+        """
+        if self.type == "sqlite":
+            return self.chunks_count
+        return min(self.chunks_count, POSTGRES_MAX_BIND_PARAMS // len(table.columns))
 
     def __enter__(self):
         """Returns the object."""
