@@ -106,7 +106,17 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         Get the molecular formula as a dictionary.
     * to_list().
         Get the molecular formula as a list.
+
+    Notes
+    -----
+    ``string`` and ``mz_calc`` are computed once per object and cached; the
+    ``ion_type`` setter clears both caches. They are not recomputed if the
+    dictionary returned by :meth:`to_dict` is modified in place.
     """
+
+    # Cached ``string`` and ``mz_calc`` values; None until first computed.
+    _string = None
+    _mz_calc = None
 
     def __init__(
         self,
@@ -365,7 +375,9 @@ class MolecularFormulaBase(MolecularFormulaCalc):
 
     @property
     def mz_calc(self):
-        return self._calc_mz()
+        if self._mz_calc is None:
+            self._mz_calc = self._calc_mz()
+        return self._mz_calc
 
     @property
     def protonated_mz(self):
@@ -413,6 +425,8 @@ class MolecularFormulaBase(MolecularFormulaCalc):
             Labels.radical_ion,
         ]:
             self._d_molecular_formula[Labels.ion_type] = ion_type
+            self._string = None
+            self._mz_calc = None
         else:
             raise TypeError(
                 "Ion type can only be: 'DE_OR_PROTONATED', 'RADICAL' or  'ADDUCT', not %s"
@@ -499,11 +513,19 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         -----
         This is the ``m_iso`` term in :attr:`confidence_score`. See the
         ``corems.molecular_formula`` package documentation for details.
-        """
-        if not self._isotopologue_similarity:
-            self._isotopologue_similarity = self._calc_isotopologue_confidence()
 
-        return self._isotopologue_similarity
+        The value is cached. For a monoisotopic formula a value of 0 is
+        cached too, as its expected isotopologues are fixed before the
+        formula is added to a peak. For an isotopologue formula a value of 0
+        is recomputed on each access, because it can come from a
+        monoisotopic formula index that is not (yet) valid.
+        """
+        similarity = self._isotopologue_similarity
+        if similarity is None or (not similarity and self.is_isotopologue):
+            similarity = self._calc_isotopologue_confidence()
+            self._isotopologue_similarity = similarity
+
+        return similarity
 
     @property
     def average_mz_error_score(self):
@@ -642,6 +664,12 @@ class MolecularFormulaBase(MolecularFormulaCalc):
     @property
     def string(self):
         """Returns the molecular formula as a string."""
+        if self._string is None:
+            self._string = self._calc_string()
+        return self._string
+
+    def _calc_string(self):
+        """Build the molecular formula string, atoms in ``Atoms.atoms_order``."""
         if self._d_molecular_formula:
             if self.adduct_atom is None:
                 mol_form_dict = self._d_molecular_formula

@@ -385,14 +385,14 @@ class MolecularFormulaCalc:
                 "method needs to be ppm or ppb, you have entered %s" % method
             )
 
-        if self._mspeak_parent.mz_exp:
-            self._assignment_mass_error = (
-                (self._mspeak_parent.mz_exp - self.mz_calc) / self.mz_calc
-            ) * multi_factor
+        # mz_exp is read on every call: recalibration can change it after
+        # the formula was assigned. mz_calc is cached on the formula.
+        mz_exp = self._mspeak_parent.mz_exp
+        if mz_exp:
+            mz_calc = self.mz_calc
+            self._assignment_mass_error = ((mz_exp - mz_calc) / mz_calc) * multi_factor
 
-            return (
-                (self._mspeak_parent.mz_exp - self.mz_calc) / self.mz_calc
-            ) * multi_factor
+            return self._assignment_mass_error
 
         else:
             raise Exception(
