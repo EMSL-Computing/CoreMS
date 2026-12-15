@@ -1,6 +1,9 @@
 __author__ = "Yuri E. Corilo"
 __date__ = "Jul 22, 2019"
 
+import sys
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -230,3 +233,108 @@ def test_isotopologues_unchanged(formula, ion_type, adduct_atom, dynamic_range):
 
         assert len(expected) >= 1
         assert described(got) == described(expected)
+
+
+class _StubPeak(list):
+    """Minimal peak: a list of formulas with the attributes the scores read."""
+
+    def __init__(self, mz_exp, abundance, ms_parent):
+        super().__init__()
+        self.mz_exp = mz_exp
+        self.abundance = abundance
+        self._ms_parent = ms_parent
+
+
+@pytest.mark.parametrize(
+    "formula, ion_charge, ion_type, adduct_atom, expected_string",
+    [
+        ({"C": 10, "H": 12, "O": 5}, -1, Labels.protonated_de_ion, None, "C10 H12 O5"),
+        (
+            {"C": 15, "H": 20, "N": 1, "O": 6, "S": 1},
+            1,
+            Labels.radical_ion,
+            None,
+            "C15 H20 O6 N1 S1",
+        ),
+        ({"C": 6, "H": 10, "O": 6}, -1, Labels.adduct_ion, "Cl", "C6 H10 O6"),
+        ({"C": 20, "H": 30, "O": 8}, 2, Labels.protonated_de_ion, None, "C20 H30 O8"),
+        ({"C": 20, "H": 30, "O": 8}, -2, Labels.radical_ion, None, "C20 H30 O8"),
+    ],
+)
+def test_cached_string_and_mz_match_fresh_computation(
+    formula, ion_charge, ion_type, adduct_atom, expected_string
+):
+    """Cached string, mz_calc and mz_error are bit-identical to recomputation."""
+    mf = MolecularFormula(
+        formula, ion_charge, ion_type=ion_type, adduct_atom=adduct_atom
+    )
+    mz_exp = mf._calc_mz() * (1 + 0.4e-6)
+    mf._mspeak_parent = SimpleNamespace(mz_exp=mz_exp)
+
+    for _ in range(2):  # first access fills the cache, second reads it
+        assert mf.string == expected_string
+        assert mf.string == mf._calc_string()
+        assert mf.mz_calc == mf._calc_mz()
+        assert mf.mz_error == ((mz_exp - mf._calc_mz()) / mf._calc_mz()) * 1000000
+
+
+def test_mz_calc_and_mz_error_follow_ion_type_and_mz_exp_changes():
+    """ion_type changes refresh mz_calc; mz_exp changes refresh mz_error."""
+    mf = MolecularFormula({"C": 10, "H": 12, "O": 5}, -1, ion_type=Labels.radical_ion)
+    peak = SimpleNamespace(mz_exp=mf.mz_calc)
+    mf._mspeak_parent = peak
+    assert mf.mz_error == 0
+
+    mf.ion_type = Labels.protonated_de_ion
+    assert mf.mz_calc == mf._protonated_mz(-1)
+    assert mf.mz_error == ((peak.mz_exp - mf.mz_calc) / mf.mz_calc) * 1000000
+    assert mf.mz_error > 1000  # the peak is at the radical m/z, ~1 Da above [M-H]-
+
+    # e.g. recalibration moves the peak after the formula was assigned
+    peak.mz_exp = mf.mz_calc * (1 + 1e-6)
+    assert mf.mz_error == pytest.approx(1.0)
+
+
+def test_zero_isotopologue_similarity_of_monoisotopic_formula_is_cached(
+    monkeypatch,
+):
+    """A monoisotopic formula without expected isotopologues computes 0 once."""
+    mf = MolecularFormula({"C": 10, "H": 12, "O": 5}, -1, ion_type=Labels.radical_ion)
+    mf._mspeak_parent = SimpleNamespace(abundance=1000.0)
+    calls = []
+    original = MolecularFormula._calc_isotopologue_confidence
+
+    def counting(self):
+        calls.append(self)
+        return original(self)
+
+    monkeypatch.setattr(MolecularFormula, "_calc_isotopologue_confidence", counting)
+
+    assert mf.isotopologue_similarity == 0.0
+    assert mf.isotopologue_similarity == 0.0
+    assert len(calls) == 1
+
+
+def test_zero_isotopologue_similarity_of_isotopologue_formula_updates():
+    """An isotopologue read before its monoisotopic formula is on the peak
+    reports 0 and updates once the monoisotopic formula is there."""
+    ms = []
+    mono_peak = _StubPeak(300.0, 1000.0, ms)
+    iso_peak = _StubPeak(301.0, 120.0, ms)
+    ms.extend([mono_peak, iso_peak])
+
+    mono = MolecularFormula(
+        {"C": 15, "H": 20, "O": 6}, -1, ion_type=Labels.protonated_de_ion
+    )
+    mono._mspeak_parent = mono_peak
+    iso = next(mono.isotopologues(1.0, mono_peak.abundance, 1000))
+    mono.expected_isotopologues.append(iso)
+    iso._mspeak_parent = iso_peak
+    iso.mspeak_index_mono_isotopic = 0
+    iso.mono_isotopic_formula_index = 0
+
+    assert iso.isotopologue_similarity == 0.0  # mono formula not on its peak yet
+
+    mono_peak.append(mono)
+    assert iso.isotopologue_similarity > 0
+    assert iso.isotopologue_similarity == mono.isotopologue_similarity
