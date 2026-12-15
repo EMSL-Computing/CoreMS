@@ -148,7 +148,8 @@ def _isotopologue_ratios_4_2_0(formula_dict, ms_dynamic_range):
 )
 def test_isotopologue_ratios_unchanged(formula, ion_type, adduct_atom, dynamic_range):
     """_isotopologue_ratios gives the frozen 4.2.0 function's output bit for
-    bit: dict keys, key order, value types, ratios, order; or the same error."""
+    bit (dict keys, key order, value types, ratios) in any order, or the same
+    error. Order is not compared: see _unordered."""
     mf = MolecularFormula(formula, -1, ion_type=ion_type, adduct_atom=adduct_atom)
 
     def described(ratios):
@@ -166,7 +167,19 @@ def test_isotopologue_ratios_unchanged(formula, ion_type, adduct_atom, dynamic_r
             mf._isotopologue_ratios(formula_dict, dynamic_range)
         return
     assert len(expected) > 3
-    assert described(mf._isotopologue_ratios(formula_dict, dynamic_range)) == expected
+    got = described(mf._isotopologue_ratios(formula_dict, dynamic_range))
+    assert _unordered(got) == _unordered(expected)
+
+
+def _unordered(items):
+    """Items in a fixed order, so that two IsoSpecPy calls can be compared.
+
+    IsoSpecPy < 2.6 picks the pivot that trims its last layer of
+    configurations at random (std::mt19937 seeded from std::random_device),
+    so the order of those configurations changes from one call to the next;
+    the set does not. 2.6 made the pivots deterministic.
+    """
+    return sorted(items, key=repr)
 
 
 def _described_dict(d):
@@ -185,7 +198,10 @@ def _described_dict(d):
 )
 def test_isotopologues_unchanged(formula, ion_type, adduct_atom, dynamic_range):
     """_cal_isotopologues and isotopologues() give the 4.2.0 output bit for bit
-    for several peak abundances, also when called again on the same formula."""
+    for several peak abundances, also when called again on the same formula.
+    _cal_isotopologues keeps IsoSpecPy's order, so only its contents are
+    compared (see _unordered); isotopologues() sorts by ratio and is compared
+    in order."""
     mf = MolecularFormula(formula, -1, ion_type=ion_type, adduct_atom=adduct_atom)
     formula_dict = mf.to_dict()
     ratios = _isotopologue_ratios_4_2_0(formula_dict, dynamic_range)
@@ -199,9 +215,9 @@ def test_isotopologues_unchanged(formula, ion_type, adduct_atom, dynamic_range):
                 formula_dict, min_abundance, mono_abundance, dynamic_range
             )
         )
-        assert [(_described_dict(d), type(r), float(r).hex()) for d, r in got] == [
-            (_described_dict(d), type(r), float(r).hex()) for d, r in kept
-        ]
+        assert _unordered(
+            [(_described_dict(d), type(r), float(r).hex()) for d, r in got]
+        ) == _unordered([(_described_dict(d), type(r), float(r).hex()) for d, r in kept])
 
         # 4.2.0 isotopologues(): stable sort by ratio, highest first
         expected = [
