@@ -114,10 +114,6 @@ class MolecularFormulaBase(MolecularFormulaCalc):
     dictionary returned by :meth:`to_dict` is modified in place.
     """
 
-    # Cached ``string`` and ``mz_calc`` values; None until first computed.
-    _string = None
-    _mz_calc = None
-
     def __init__(
         self,
         molecular_formula,
@@ -143,6 +139,9 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         self._isotopologue_similarity = None
         self._mz_error_score = None
         self._mass_error_average_score = None
+        # string and mz_calc caches (set before _calc_kmd, which reads mz_calc)
+        self._string = None
+        self._mz_calc = None
 
         self.is_isotopologue = False
 
