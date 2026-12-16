@@ -6,7 +6,7 @@ import re
 import warnings
 
 import IsoSpecPy
-from numpy import absolute, array, exp, isnan, nextafter, power
+from numpy import absolute, array, exp, inf, isnan, nextafter, power
 from numpy import sum as np_sum
 
 # this is to handle both versions of IsoSpecPy, 2.0.2 and 2.2.2
@@ -33,6 +33,153 @@ if legacy_isospec:
         f"IsoSpecPy version {isospec_version} is installed, and support is deprecated. Please update to 2.2.2",
         DeprecationWarning,
     )
+
+
+# element -> (isotope labels, masses, abundances) as IsoSpecPy gets them
+_ELEMENT_ISOTOPES = {}
+
+
+def _element_isotopes(atom_label):
+    """Isotope labels, masses and abundances of one element, for IsoSpecPy.
+
+    The element's own label first, then its heavy isotopes in ``Atoms.isotopes``
+    order (only the element's label if it has no heavy isotope). Read once per
+    element from the ``Atoms`` tables.
+
+    Parameters
+    ----------
+    atom_label : str
+        Element symbol, e.g. "C".
+
+    Returns
+    -------
+    tuple
+        ``(labels, masses, abundances)``: a tuple of str and two lists of
+        float (shared; do not modify).
+    """
+    entry = _ELEMENT_ISOTOPES.get(atom_label)
+    if entry is None:
+        heavy = Atoms.isotopes.get(atom_label)[1]
+        labels = (atom_label,) if heavy[0] is None else (atom_label, *heavy)
+        entry = _ELEMENT_ISOTOPES[atom_label] = (
+            labels,
+            [Atoms.atomic_masses.get(label) for label in labels],
+            [Atoms.isotopic_abundance.get(label) for label in labels],
+        )
+    return entry
+
+
+class IsotopologuePattern:
+    """Isotopologue distribution of the atoms of a formula other than H.
+
+    What ``MolecularFormulaCalc._isotopologue_ratios`` computes before it
+    builds a dict per configuration: the IsoSpecPy configurations other than
+    the monoisotopic one, with their probability ratio to it. IsoSpecPy gets
+    only the atoms other than H (and the ion type label), so the pattern
+    depends only on those atoms and counts, in formula-dict order, and on
+    the dynamic range: formulas that differ only in H or ion type share it.
+    ``formula_dict`` and ``above`` add a formula's own H count and ion type.
+
+    Parameters
+    ----------
+    labels : tuple of str
+        Isotope labels, element by element (``_element_isotopes``).
+    nested : bool
+        True if a configuration holds one tuple of counts per element
+        (IsoSpecPy >= 2.2), False if it is flat (legacy IsoSpecPy).
+    mono : sequence or None
+        The monoisotopic configuration; None if IsoSpecPy returned none.
+    confs : list
+        The other configurations.
+    ratios : list of numpy.float64
+        Probability of each configuration divided by the monoisotopic one.
+    descending : bool, optional
+        True if ``ratios`` is sorted highest first and holds only finite,
+        non-negative values.
+    """
+
+    __slots__ = ("labels", "nested", "mono", "confs", "ratios", "descending")
+
+    def __init__(self, labels, nested, mono, confs, ratios, descending=False):
+        self.labels = labels
+        self.nested = nested
+        self.mono = mono
+        self.confs = confs
+        self.ratios = ratios
+        self.descending = descending
+
+    def formula_dict(self, conf, formula_dict):
+        """The isotopologue dict of one configuration for ``formula_dict``.
+
+        Built as ``_cal_isotopologues`` has always built it: isotope counts
+        in label order, then the ion type label and H count of
+        ``formula_dict``, zero counts dropped.
+        """
+        if self.nested:
+            conf = [n for counts in conf for n in counts]
+        new = {label: n for label, n in zip(self.labels, conf) if n != 0}
+        ion_type = formula_dict.get(Labels.ion_type)
+        if ion_type != 0:
+            new[Labels.ion_type] = ion_type
+        h = formula_dict.get("H")
+        if h and h != 0:
+            new["H"] = h
+        return new
+
+    def check(self, formula_dict):
+        """Raise ValueError unless the monoisotopic dict equals ``formula_dict``.
+
+        As ``new_formulas.index(formula_dict)`` did in ``_cal_isotopologues``
+        (with unique labels, only the configuration with ``formula_dict``'s
+        counts and no heavy isotope can equal it).
+        """
+        if self.mono is not None and self.formula_dict(self.mono, formula_dict) != (
+            formula_dict
+        ):
+            raise ValueError(f"{formula_dict!r} is not in list")
+
+    def sorted(self):
+        """The pattern with configurations by ratio, highest first (stable)."""
+        order = sorted(
+            range(len(self.ratios)), key=self.ratios.__getitem__, reverse=True
+        )
+        ratios = [self.ratios[i] for i in order]
+        return IsotopologuePattern(
+            self.labels,
+            self.nested,
+            self.mono,
+            [self.confs[i] for i in order],
+            ratios,
+            descending=all(0 <= r < inf for r in ratios),
+        )
+
+    def above(self, formula_dict, min_abundance, current_abundance):
+        """Isotopologues whose expected abundance is above ``min_abundance``.
+
+        Parameters
+        ----------
+        formula_dict : dict
+            The formula whose H count and ion type label are added.
+        min_abundance : float
+            The minimum abundance.
+        current_abundance : float
+            The monoisotopic abundance; ``current_abundance * ratio`` is an
+            isotopologue's expected abundance.
+
+        Yields
+        ------
+        tuple
+            ``(isotopologue formula dict, ratio)`` in pattern order; a new
+            dict each time. With ``descending`` ratios and a non-negative
+            abundance the expected abundances decrease, so the scan stops at
+            the first one not above ``min_abundance``.
+        """
+        self.check(formula_dict)
+        for conf, ratio in zip(self.confs, self.ratios):
+            if current_abundance * ratio > min_abundance:
+                yield self.formula_dict(conf, formula_dict), ratio
+            elif self.descending and current_abundance >= 0:
+                break
 
 
 class MolecularFormulaCalc:
@@ -945,6 +1092,10 @@ class MolecularFormulaCalc:
     ):
         """Calculate the isotopologues for a given molecular formula.
 
+        Yields the ``_isotopologue_ratios`` entries whose expected abundance
+        (``current_abundance * ratio``) is above ``min_abundance``, in the
+        same order.
+
         Parameters
         ----------
         formula_dict : dict
@@ -968,62 +1119,57 @@ class MolecularFormulaCalc:
 
 
         """
+        pattern = self._isotopologue_pattern(formula_dict, ms_dynamic_range)
+        yield from pattern.above(formula_dict, min_abundance, current_abundance)
 
+    def _isotopologue_pattern(self, formula_dict, ms_dynamic_range):
+        """IsoSpecPy configurations of a formula and their ratios to the monoisotopic one.
+
+        IsoSpecPy covers ``1 - 1 / ms_dynamic_range`` of the isotope
+        distribution of the atoms of ``formula_dict`` other than H (H is
+        added back to every isotopologue); the monoisotopic configuration is
+        removed and the others keep their IsoSpecPy order. The result depends
+        only on those atoms and counts and on ``ms_dynamic_range``.
+
+        Parameters
+        ----------
+        formula_dict : dict
+            The molecular formula (may include the ion type label).
+        ms_dynamic_range : float
+            The dynamic range of the spectrum.
+
+        Returns
+        -------
+        IsotopologuePattern
+            Empty if IsoSpecPy returns no configuration.
+
+        Raises
+        ------
+        ValueError
+            If no configuration is the monoisotopic ``formula_dict``.
+        """
         # last update on 05-26-2020, Yuri E. Corilo
 
         # updated it to reflect min possible mass peak abundance
         cut_off_to_IsoSpeccPy = 1 - (1 / ms_dynamic_range)
 
-        # print("cut_off_to_IsoSpeccPy", cut_off_to_IsoSpeccPy, current_abundance, min_abundance, ms_dynamic_range)
-        # print(cut_off_to_IsoSpeccPy)
-        atoms_labels = (
-            atom
-            for atom in formula_dict.keys()
-            if atom != Labels.ion_type and atom != "H"
-        )
-
+        labels = []
         atoms_count = []
         masses_list_tuples = []
         props_list_tuples = []
-        all_atoms_list = []
+        mono = []  # counts of the monoisotopic configuration, per element
+        for atom_label in formula_dict:
+            if atom_label == Labels.ion_type or atom_label == "H":
+                continue
+            isotopes, masses, props = _element_isotopes(atom_label)
+            count = formula_dict.get(atom_label)
+            labels.extend(isotopes)
+            atoms_count.append(count)
+            masses_list_tuples.append(masses)
+            props_list_tuples.append(props)
+            mono.append((count,) + (0,) * (len(isotopes) - 1))
+        labels = tuple(labels)
 
-        for atom_label in atoms_labels:
-            if Atoms.isotopes.get(atom_label)[1][0] is None:
-                "This atom_label has no heavy isotope"
-                atoms_count.append(formula_dict.get(atom_label))
-                mass = Atoms.atomic_masses.get(atom_label)
-                prop = Atoms.isotopic_abundance.get(atom_label)
-                masses_list_tuples.append([mass])
-                props_list_tuples.append([prop])
-                all_atoms_list.append(atom_label)
-
-            else:
-                isotopes_label_list = Atoms.isotopes.get(atom_label)[1]
-
-                if len(isotopes_label_list) > 1:
-                    "This atom_label has two or more heavy isotope"
-                    isotopos_labels = [i for i in isotopes_label_list]
-                else:
-                    "This atom_label only has one heavy isotope"
-                    isotopos_labels = [isotopes_label_list[0]]
-
-                # all_atoms_list.extend(isotopos_labels)
-                isotopos_labels = [atom_label] + isotopos_labels
-
-                all_atoms_list.extend(isotopos_labels)
-
-                masses = [
-                    Atoms.atomic_masses.get(atom_label)
-                    for atom_label in isotopos_labels
-                ]
-                props = [
-                    Atoms.isotopic_abundance.get(atom_label)
-                    for atom_label in isotopos_labels
-                ]
-
-                atoms_count.append(formula_dict.get(atom_label))
-                masses_list_tuples.append(masses)
-                props_list_tuples.append(props)
         if legacy_isospec:
             iso = IsoSpecPy.IsoSpec(
                 atoms_count,
@@ -1032,11 +1178,12 @@ class MolecularFormulaCalc:
                 cut_off_to_IsoSpeccPy,
             )
             conf = iso.getConfs()
-            masses = conf[0]
             probs = exp(conf[1])
-            molecular_formulas = conf[2]
-            # print('conf', conf)
-            # print('probs', conf[1])
+            # flat configurations: one count per label
+            nested = False
+            confs = list(conf[2])[: len(iso)]
+            mono = [n for counts in mono for n in counts]
+            mono_index = next((i for i, c in enumerate(confs) if list(c) == mono), None)
         else:
             # This syntax in IsoSpecPy 2.2.2 yields the same information as the legacy approach
             iso = IsoSpecPy.IsoTotalProb(
@@ -1046,54 +1193,57 @@ class MolecularFormulaCalc:
                 prob_to_cover=cut_off_to_IsoSpeccPy,
                 get_confs=True,
             )
-            masses = list(iso.masses)
             probs = array(list(iso.probs))
-            confs = list(iso.confs)
+            # one tuple of counts per element
+            nested = True
+            confs = list(iso.confs)[: len(iso)]
+            mono = tuple(mono)
+            try:
+                mono_index = confs.index(mono)
+            except ValueError:
+                mono_index = None
 
-            molecular_formulas = []
-            for x in confs:
-                tmplist = []
-                for y in x:
-                    tmplist.extend(list(y))
-                molecular_formulas.append(tmplist)
+        if not confs:
+            return IsotopologuePattern(labels, nested, None, [], [])
 
-        new_formulas = []
+        pattern = IsotopologuePattern(labels, nested, None, confs, [])
+        if len(set(labels)) != len(labels):
+            # a label used twice (not in the Atoms tables): compare dicts
+            dicts = [pattern.formula_dict(c, formula_dict) for c in confs]
+            mono_index = dicts.index(formula_dict) if formula_dict in dicts else None
+        if mono_index is None:
+            raise ValueError(f"{formula_dict!r} is not in list")
 
-        for isotopologue_index in range(len(iso)):
-            # skip_mono_isotopic
+        # calculate ratio iso/mono
+        ratios = list(probs / probs[mono_index])
+        # delete the monoisotopic
+        del ratios[mono_index]
+        pattern.mono = confs.pop(mono_index)
+        pattern.ratios = ratios
+        pattern.check(formula_dict)
+        return pattern
 
-            formula_list = molecular_formulas[isotopologue_index]
-            new_formula_dict = dict(zip(all_atoms_list, formula_list))
-            new_formula_dict[Labels.ion_type] = formula_dict.get(Labels.ion_type)
-            if formula_dict.get("H"):
-                new_formula_dict["H"] = formula_dict.get("H")
+    def _isotopologue_ratios(self, formula_dict, ms_dynamic_range):
+        """Isotopologues of a formula with their abundance relative to it.
 
-            new_formulas.append({x: y for x, y in new_formula_dict.items() if y != 0})
+        The part of ``_cal_isotopologues`` that does not depend on the peak:
+        the ``_isotopologue_pattern`` configurations as formula dicts.
 
-        # formula_dict in new_formulas check if monoisotopic is being returned
-        if new_formulas:  # and formula_dict in new_formulas:
-            # print(conf)
-            # print(new_formulas)
-            # print(atoms_count)
-            # print(all_atoms_list)
-            # print(masses_list_tuples)
-            # print(props_list_tuples)
-            # find where monoisotopic is
-            index_mono = new_formulas.index(formula_dict)
-            # calculate ratio iso/mono
-            probs = list(probs / probs[index_mono])
+        Parameters
+        ----------
+        formula_dict : dict
+            The molecular formula (may include the ion type label).
+        ms_dynamic_range : float
+            The dynamic range of the spectrum.
 
-            # delete the monoisotopic
-            del probs[index_mono]
-            del new_formulas[index_mono]
-
-            # print('probs_exp', probs)
-            for formulas, prob in zip(new_formulas, probs):
-                theor_abundance = current_abundance * prob
-                if theor_abundance > min_abundance:
-                    # print(prob, theor_abundance, current_abundance)
-                    yield (formulas, prob)
-            # return zip(new_formulas, probs )
-
-        # else:
-        #    return []
+        Returns
+        -------
+        list of tuple
+            ``(isotopologue formula dict, probability ratio)`` in IsoSpecPy
+            order; empty if IsoSpecPy returns no configuration.
+        """
+        pattern = self._isotopologue_pattern(formula_dict, ms_dynamic_range)
+        return [
+            (pattern.formula_dict(conf, formula_dict), ratio)
+            for conf, ratio in zip(pattern.confs, pattern.ratios)
+        ]

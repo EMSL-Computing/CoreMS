@@ -626,21 +626,67 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         -----
         This calculation ignores the hydrogen isotopes.
         """
-        isotopologues = []
-        for mf in self._cal_isotopologues(
-            self._d_molecular_formula,
-            min_abundance,
-            current_mono_abundance,
-            dynamic_range,
-        ):
-            isotopologues.append(mf)
-
         # To account for differences in how the isotopologue outputs are sorted between IsoSpec versions.
-        sorted_isotopologues = sorted(isotopologues, key=lambda mf: mf[1], reverse=True)
+        pattern = self.sorted_isotopologue_pattern(
+            self._d_molecular_formula, dynamic_range
+        )
+        yield from self.isotopologues_from_pattern(
+            pattern, min_abundance, current_mono_abundance
+        )
 
-        for mf in sorted_isotopologues:
+    def sorted_isotopologue_pattern(self, formula_dict, dynamic_range):
+        """Isotopologue pattern of a formula, most abundant first.
+
+        Depends only on the atoms of ``formula_dict`` other than H (and the
+        ion type label) and on ``dynamic_range``, not on a peak: a search may
+        reuse it for every peak and every formula that differs only in H or
+        ion type (``isotopologues_from_pattern`` adds them).
+
+        Parameters
+        ----------
+        formula_dict : dict
+            The molecular formula, as ``to_dict()`` returns it.
+        dynamic_range : float
+            The dynamic range of the spectrum.
+
+        Returns
+        -------
+        IsotopologuePattern
+            Configurations sorted by ratio to the monoisotopic one, highest
+            first (stable). Treat as read-only.
+        """
+        return self._isotopologue_pattern(formula_dict, dynamic_range).sorted()
+
+    def isotopologues_from_pattern(
+        self, pattern, min_abundance, current_mono_abundance
+    ):
+        """Isotopologue objects of this formula from a sorted pattern.
+
+        Keeps the isotopologues whose expected abundance
+        (``current_mono_abundance * ratio``) is above ``min_abundance``, in
+        pattern order, each with this formula's H count and ion type.
+
+        Parameters
+        ----------
+        pattern : IsotopologuePattern
+            From ``sorted_isotopologue_pattern`` for this formula or one that
+            differs from it only in H or ion type.
+        min_abundance : float
+            The minimum abundance.
+        current_mono_abundance : float
+            The current monoisotopic abundance.
+
+        Yields
+        ------
+        MolecularFormulaIsotopologue
+            The molecular formula isotopologue.
+        """
+        for formula_dict, prob in pattern.above(
+            self._d_molecular_formula, min_abundance, current_mono_abundance
+        ):
             yield MolecularFormulaIsotopologue(
-                *mf,
+                formula_dict,
+                prob,
                 current_mono_abundance,
                 self.ion_charge,
                 ion_type=self.ion_type,
