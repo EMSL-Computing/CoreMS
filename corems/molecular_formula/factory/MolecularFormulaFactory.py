@@ -6,6 +6,10 @@ from corems.molecular_formula.calc.MolecularFormulaCalc import MolecularFormulaC
 __author__ = "Yuri E. Corilo"
 __date__ = "Jun 24, 2019"
 
+# Kendrick factor of the default base {"C": 1, "H": 2}, shared by every formula
+# built without a peak parent
+_DEFAULT_KENDRICK_FACTOR = MolecularFormulaCalc._calc_kendrick_factor({"C": 1, "H": 2})
+
 
 class MolecularFormulaBase(MolecularFormulaCalc):
     """Base class for representing a molecular formula.
@@ -112,6 +116,13 @@ class MolecularFormulaBase(MolecularFormulaCalc):
     ``string`` and ``mz_calc`` are computed once per object and cached; the
     ``ion_type`` setter clears both caches. They are not recomputed if the
     dictionary returned by :meth:`to_dict` is modified in place.
+
+    ``kmd``, ``kendrick_mass`` and ``knm`` are computed together on first
+    access and cached. The Kendrick base is taken at construction: the parent
+    peak's ``kendrick_base`` if ``mspeak_parent`` is given (and truthy),
+    otherwise ``{"C": 1, "H": 2}``. Attaching the formula to a peak later does
+    not change it. The ``ion_type`` setter computes them before changing the
+    ion type, so they keep the values for the ion type at construction.
     """
 
     def __init__(
@@ -139,7 +150,7 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         self._isotopologue_similarity = None
         self._mz_error_score = None
         self._mass_error_average_score = None
-        # string and mz_calc caches (set before _calc_kmd, which reads mz_calc)
+        # string and mz_calc caches
         self._string = None
         self._mz_calc = None
 
@@ -151,15 +162,16 @@ class MolecularFormulaBase(MolecularFormulaCalc):
         self.expected_isotopologues = []
         self.mspeak_mf_isotopologues_indexes = []
 
+        # Kendrick base fixed now; kmd, kendrick_mass and knm computed on first access
         if self._mspeak_parent:
-            kendrick_dict_base = (
+            self._kendrick_factor = self._calc_kendrick_factor(
                 self._mspeak_parent._ms_parent.mspeaks_settings.kendrick_base
             )
         else:
-            kendrick_dict_base = {"C": 1, "H": 2}
-        self._kmd, self._kendrick_mass, self._nominal_km = self._calc_kmd(
-            kendrick_dict_base
-        )
+            self._kendrick_factor = _DEFAULT_KENDRICK_FACTOR
+        self._kmd = None
+        self._kendrick_mass = None
+        self._nominal_km = None
 
     def __repr__(self):
         return "MolecularFormula({0},{1},ion type = {2}".format(
@@ -423,6 +435,9 @@ class MolecularFormulaBase(MolecularFormulaCalc):
             Labels.adduct_ion,
             Labels.radical_ion,
         ]:
+            # Kendrick values keep the ion type at construction
+            if self._kmd is None:
+                self._set_kmd()
             self._d_molecular_formula[Labels.ion_type] = ion_type
             self._string = None
             self._mz_calc = None
@@ -581,16 +596,28 @@ class MolecularFormulaBase(MolecularFormulaCalc):
 
         return self._mz_error_score
 
+    def _set_kmd(self):
+        """Compute and cache ``kmd``, ``kendrick_mass`` and ``knm``."""
+        self._kmd, self._kendrick_mass, self._nominal_km = self._calc_kmd_from_factor(
+            self._kendrick_factor
+        )
+
     @property
     def kmd(self):
+        if self._kmd is None:
+            self._set_kmd()
         return self._kmd
 
     @property
     def kendrick_mass(self):
+        if self._kmd is None:
+            self._set_kmd()
         return self._kendrick_mass
 
     @property
     def knm(self):
+        if self._kmd is None:
+            self._set_kmd()
         return self._nominal_km
 
     def change_kendrick_base(self, kendrick_dict_base):
@@ -878,6 +905,11 @@ class MolecularFormulaIsotopologue(MolecularFormulaBase):
         The index of the monoisotopic peak in the mass spectrum peak list. Defaults to None.
     mono_isotopic_formula_index : int
         The index of the monoisotopic formula in the molecular formula list. Defaults to None.
+
+    Notes
+    -----
+    ``kmd``, ``kendrick_mass`` and ``knm`` always use the default Kendrick base
+    ``{"C": 1, "H": 2}``; ``mspeak_parent`` is set after the base is chosen.
     """
 
     def __init__(
