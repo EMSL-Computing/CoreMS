@@ -1,6 +1,7 @@
 __author__ = "Yuri E. Corilo"
 __date__ = "Jul 22, 2019"
 
+import pickle
 import sys
 from types import SimpleNamespace
 
@@ -13,6 +14,8 @@ from corems.molecular_formula.factory.MolecularFormulaFactory import (
     MolecularFormulaIsotopologue,
 )
 from corems.encapsulation.constant import Atoms, Labels
+from corems.encapsulation.factory.processingSetting import MassSpecPeakSetting
+from corems.ms_peak.factory.MSPeakClasses import ICRMassPeak
 
 
 def test_molecular_formula_from_dict():
@@ -217,7 +220,9 @@ def test_isotopologues_unchanged(formula, ion_type, adduct_atom, dynamic_range):
         )
         assert _unordered(
             [(_described_dict(d), type(r), float(r).hex()) for d, r in got]
-        ) == _unordered([(_described_dict(d), type(r), float(r).hex()) for d, r in kept])
+        ) == _unordered(
+            [(_described_dict(d), type(r), float(r).hex()) for d, r in kept]
+        )
 
         # 4.2.0 isotopologues(): stable sort by ratio, highest first
         expected = [
@@ -354,3 +359,90 @@ def test_zero_isotopologue_similarity_of_isotopologue_formula_updates():
     mono_peak.append(mono)
     assert iso.isotopologue_similarity > 0
     assert iso.isotopologue_similarity == mono.isotopologue_similarity
+
+
+_KENDRICK_FORMULA = {"C": 16, "H": 20, "O": 7}
+_DEFAULT_KENDRICK_BASE = {"C": 1, "H": 2}
+
+
+def _kendrick_values(mf):
+    return mf.kmd, mf.kendrick_mass, mf.knm
+
+
+def _eager_kendrick_values(kendrick_base, ion_type=Labels.protonated_de_ion):
+    """Values the eager constructor stored: _calc_kmd on a fresh formula."""
+    mf = MolecularFormula(_KENDRICK_FORMULA, -1, ion_type=ion_type)
+    return mf._calc_kmd(kendrick_base)
+
+
+def _peak_with_kendrick_base(kendrick_base):
+    """A peak whose spectrum uses ``kendrick_base``, holding one formula.
+
+    A peak with no formulas is falsy, and the formula constructor then uses
+    the default base, so one formula is attached first.
+    """
+    settings = MassSpecPeakSetting(kendrick_base=dict(kendrick_base))
+    peak = ICRMassPeak(
+        -1,
+        331.1,
+        1000,
+        1e6,
+        100,
+        (1, 2, 3),
+        0,
+        ms_parent=SimpleNamespace(mspeaks_settings=settings),
+    )
+    peak.add_molecular_formula(
+        MolecularFormula(_KENDRICK_FORMULA, -1, ion_type=Labels.protonated_de_ion)
+    )
+    return peak
+
+
+def test_lazy_kendrick_values_match_eager_values():
+    """Kendrick values use the base and ion type at construction (#323)."""
+    peak_base = {"C": 1, "H": 2, "O": 1}
+    peak = _peak_with_kendrick_base(peak_base)
+    expected_peak = _eager_kendrick_values(peak_base)
+    expected_default = _eager_kendrick_values(_DEFAULT_KENDRICK_BASE)
+    assert expected_peak != expected_default
+
+    with_parent = MolecularFormula(
+        _KENDRICK_FORMULA, -1, ion_type=Labels.protonated_de_ion, mspeak_parent=peak
+    )
+    no_parent = MolecularFormula(
+        _KENDRICK_FORMULA, -1, ion_type=Labels.protonated_de_ion
+    )
+    isotopologue = MolecularFormulaIsotopologue(
+        {"C": 15, "13C": 1, "H": 20, "O": 7, Labels.ion_type: Labels.protonated_de_ion},
+        0.17,
+        1000,
+        -1,
+    )
+    peak.add_molecular_formula(isotopologue)
+    # changing the settings' base afterwards does not reach existing formulas
+    peak._ms_parent.mspeaks_settings.kendrick_base["H"] = 4
+
+    assert _kendrick_values(with_parent) == expected_peak
+    assert _kendrick_values(no_parent) == expected_default
+    assert _kendrick_values(isotopologue) == isotopologue._calc_kmd(
+        _DEFAULT_KENDRICK_BASE
+    )
+
+    radical = MolecularFormula(_KENDRICK_FORMULA, -1, ion_type=Labels.radical_ion)
+    radical.ion_type = Labels.protonated_de_ion
+    assert _kendrick_values(radical) == _eager_kendrick_values(
+        _DEFAULT_KENDRICK_BASE, ion_type=Labels.radical_ion
+    )
+
+
+def test_kendrick_base_survives_pickle_before_first_access():
+    """A formula pickled before its first Kendrick access keeps its base."""
+    peak_base = {"C": 1, "H": 2, "O": 1}
+    mf = MolecularFormula(
+        _KENDRICK_FORMULA,
+        -1,
+        ion_type=Labels.protonated_de_ion,
+        mspeak_parent=_peak_with_kendrick_base(peak_base),
+    )
+    copy = pickle.loads(pickle.dumps(mf))
+    assert _kendrick_values(copy) == _eager_kendrick_values(peak_base)

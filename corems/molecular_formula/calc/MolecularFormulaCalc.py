@@ -1072,11 +1072,43 @@ class MolecularFormulaCalc:
         tuple
             The tuple of the KMD, Kendrick mass, and nominal Kendrick mass.
         """
+        return self._calc_kmd_from_factor(self._calc_kendrick_factor(dict_base))
+
+    @staticmethod
+    def _calc_kendrick_factor(dict_base):
+        """Calculate the Kendrick scaling factor of a base formula.
+
+        Parameters
+        ----------
+        dict_base : dict
+            The dictionary of the base formula, e.g. {'C':1, 'H':2}
+
+        Returns
+        -------
+        float
+            ``int(mass) / mass``, where ``mass`` is the monoisotopic mass of
+            the base formula.
+        """
         mass = 0
         for atom in dict_base.keys():
             mass = mass + Atoms.atomic_masses.get(atom) * dict_base.get(atom)
 
-        kendrick_mass = (int(mass) / mass) * self.mz_calc
+        return int(mass) / mass
+
+    def _calc_kmd_from_factor(self, kendrick_factor):
+        """Calculate the KMD from a Kendrick scaling factor.
+
+        Parameters
+        ----------
+        kendrick_factor : float
+            The Kendrick scaling factor, from :meth:`_calc_kendrick_factor`.
+
+        Returns
+        -------
+        tuple
+            The tuple of the KMD, Kendrick mass, and nominal Kendrick mass.
+        """
+        kendrick_mass = kendrick_factor * self.mz_calc
 
         nominal_km = int(kendrick_mass)
 
