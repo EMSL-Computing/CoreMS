@@ -195,7 +195,9 @@ class MolecularCombinations:
         # data_classes = [{"name":class_str, "id":class_count+ index + 1} for index, class_str in enumerate(class_to_create)]
 
         if data_classes:
-            list_insert_chunks = chunks(data_classes, self.sql_db.chunks_count)
+            list_insert_chunks = chunks(
+                data_classes, self.sql_db.insert_chunk_size(HeteroAtoms.__table__)
+            )
             for insert_chunk in list_insert_chunks:
                 insert_query = HeteroAtoms.__table__.insert().values(insert_chunk)
                 self.sql_db.session.execute(insert_query)
@@ -324,7 +326,8 @@ class MolecularCombinations:
             if list_ch_obj_to_add:
                 # insert carbon hydrogen objs
                 list_insert_chunks = chunks(
-                    list_ch_obj_to_add, self.sql_db.chunks_count
+                    list_ch_obj_to_add,
+                    self.sql_db.insert_chunk_size(CarbonHydrogen.__table__),
                 )
                 for insert_chunk in list_insert_chunks:
                     insert_query = CarbonHydrogen.__table__.insert().values(
@@ -361,7 +364,8 @@ class MolecularCombinations:
                                 )
 
                 list_insert_chunks = chunks(
-                    list_molecular_form, self.sql_db.chunks_count
+                    list_molecular_form,
+                    self.sql_db.insert_chunk_size(MolecularFormulaLink.__table__),
                 )
                 for insert_chunk in list_insert_chunks:
                     insert_query = MolecularFormulaLink.__table__.insert().values(
@@ -421,13 +425,16 @@ class MolecularCombinations:
             self.even_ch_mass = [obj.mass for obj in even_ch_obj]
             self.even_ch_dbe = [obj.dbe for obj in even_ch_obj]
 
+            link_chunk_size = self.sql_db.insert_chunk_size(
+                MolecularFormulaLink.__table__
+            )
             all_results = list()
             for class_tuple in tqdm(class_to_create, disable=not verbose):
                 results = self.populate_combinations(class_tuple, settings)
                 all_results.extend(results)
                 if settings.db_jobs == 1:
                     # if len(all_results) >= self.sql_db.chunks_count:
-                    list_insert_chunks = list(chunks(results, self.sql_db.chunks_count))
+                    list_insert_chunks = list(chunks(results, link_chunk_size))
                     for chunk in list_insert_chunks:
                         insert_query = MolecularFormulaLink.__table__.insert().values(
                             chunk
@@ -437,7 +444,7 @@ class MolecularCombinations:
             self.sql_db.session.commit()
             # each chunk takes ~600Mb of memory, so if using 8 processes the total free memory needs to be 5GB
             if settings.db_jobs > 1:
-                list_insert_chunks = list(chunks(all_results, self.sql_db.chunks_count))
+                list_insert_chunks = list(chunks(all_results, link_chunk_size))
                 if verbose:
                     print(
                         "Started database insert using {} iterations for a total of {} rows".format(

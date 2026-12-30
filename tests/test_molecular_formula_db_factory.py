@@ -1,8 +1,12 @@
+import os
+import uuid
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from sqlalchemy import create_engine, text
 from sqlalchemy.engine.url import make_url
+from sqlalchemy.exc import SQLAlchemyError
 
 from corems.encapsulation.constant import Labels
 from corems.molecular_id.factory.EI_SQL import EI_LowRes_SQLite
@@ -11,6 +15,9 @@ from corems.molecular_id.factory.MolecularLookupTable import (
     insert_database_worker,
 )
 from corems.molecular_id.factory.molecularSQL import (
+    POSTGRES_MAX_BIND_PARAMS,
+    CarbonHydrogen,
+    HeteroAtoms,
     MolecularFormulaLink,
     MolForm_SQL,
     psycopg3_url,
@@ -244,3 +251,89 @@ def test_formula_engines_rewrite_postgres_and_leave_sqlite():
         insert_database_worker(([], "postgres://user:pass@host:5432/db"))
         assert make_url(create.call_args.args[0]).drivername == "postgresql+psycopg"
         assert create.call_args.kwargs["isolation_level"] == "AUTOCOMMIT"
+
+
+INSERTED_TABLES = [
+    HeteroAtoms.__table__,
+    CarbonHydrogen.__table__,
+    MolecularFormulaLink.__table__,
+]
+
+
+def _mol_sql_for(url):
+    mol = MolForm_SQL.__new__(MolForm_SQL)
+    with patch("corems.molecular_id.factory.molecularSQL.create_engine"):
+        mol.init_engine(url)
+    return mol
+
+
+@pytest.mark.parametrize("table", INSERTED_TABLES, ids=lambda t: t.name)
+def test_postgres_insert_chunks_fit_bind_parameter_limit(table):
+    """Issue #313: psycopg rejects statements with more than 65535 parameters."""
+    mol = _mol_sql_for("postgresql+psycopg://user:pass@host:5432/db")
+    assert mol.insert_chunk_size(table) * len(table.columns) <= POSTGRES_MAX_BIND_PARAMS
+
+    sqlite = _mol_sql_for("sqlite:///db/molformula.db")
+    assert sqlite.insert_chunk_size(table) == sqlite.chunks_count
+
+
+def _build_then_widen_h(url):
+    """Build a small formula DB, then widen H so add_carbonsHydrogens inserts
+    more than 16383 MolecularFormulaLink rows for the existing classes."""
+    settings = MolecularFormulaSearchSettings(
+        url_database=url,
+        usedAtoms={"C": (1, 60), "H": (4, 10), "O": (0, 6), "N": (0, 1)},
+        verbose_processing=False,
+    )
+    sqldb = MolForm_SQL(url=url)
+    try:
+        MolecularCombinations(sqldb).runworker(settings, print_time=False)
+        before = sqldb.session.query(MolecularFormulaLink).count()
+        settings.usedAtoms["H"] = (2, 120)
+        MolecularCombinations(sqldb).runworker(settings, print_time=False)
+        after = sqldb.session.query(MolecularFormulaLink).count()
+    finally:
+        sqldb.close()
+    return before, after
+
+
+@pytest.fixture
+def throwaway_postgres_url():
+    """URL of a new, empty Postgres database, dropped after the test.
+
+    The server comes from COREMS_DATABASE_URL when it is a Postgres URL, else
+    the local development server. Skips if neither is reachable.
+    """
+    server = os.environ.get("COREMS_DATABASE_URL", "")
+    if not server.startswith("postgres"):
+        server = (
+            "postgresql+psycopg://coremsappdb:coremsapppnnl@localhost:5432/coremsapp"
+        )
+    server = psycopg3_url(server)
+    name = f"corems_test_{uuid.uuid4().hex[:12]}"
+    admin = create_engine(server, isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            conn.execute(text(f"CREATE DATABASE {name}"))
+    except SQLAlchemyError as e:
+        admin.dispose()
+        pytest.skip(f"No Postgres available to create a test database: {e}")
+    try:
+        yield make_url(server).set(database=name).render_as_string(hide_password=False)
+    finally:
+        with admin.connect() as conn:
+            conn.execute(text(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)"))
+        admin.dispose()
+
+
+@pytest.mark.molecular_db
+def test_postgres_add_carbons_hydrogens_inserts_more_rows_than_parameter_limit(
+    throwaway_postgres_url, tmp_path
+):
+    """Issue #313: widening H on an existing Postgres DB must not exceed psycopg's
+    parameter limit, and must insert the same links as SQLite."""
+    pg_before, pg_after = _build_then_widen_h(throwaway_postgres_url)
+    assert pg_after - pg_before > POSTGRES_MAX_BIND_PARAMS // 4
+
+    sqlite_url = f"sqlite:///{tmp_path / 'molformulas.sqlite'}"
+    assert (pg_before, pg_after) == _build_then_widen_h(sqlite_url)
