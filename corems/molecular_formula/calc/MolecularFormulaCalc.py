@@ -1221,9 +1221,10 @@ class MolecularFormulaCalc:
         reaches: the bound is exact.
 
         ``x < 1`` also makes the monoisotopic configuration the most probable
-        one. IsoSpecPy then always returns it, whatever the dynamic range, and
-        the "is not in list" ValueError of ``_isotopologue_pattern`` cannot
-        occur. Formulas that raise for another reason (no ion type label, a
+        one. Any non-empty IsoSpecPy result then contains it (at a dynamic
+        range of 1 the result is empty, which raises nothing), and the "is not
+        in list" ValueError of ``_isotopologue_pattern`` cannot occur.
+        Formulas that raise for another reason (no ion type label, a
         count that is not a positive integer, no atoms other than H) give True.
 
         The factor ``1 + 1e-9`` covers the rounding of IsoSpecPy's ratios
