@@ -4,6 +4,7 @@ __date__ = "Jun 24, 2019"
 
 import re
 import warnings
+from numbers import Integral
 
 import IsoSpecPy
 from numpy import absolute, array, exp, inf, isnan, nextafter, power
@@ -37,6 +38,8 @@ if legacy_isospec:
 
 # element -> (isotope labels, masses, abundances) as IsoSpecPy gets them
 _ELEMENT_ISOTOPES = {}
+# element -> largest heavy-isotope abundance relative to the element's own label
+_ELEMENT_MAX_HEAVY_RATIO = {}
 
 
 def _element_isotopes(atom_label):
@@ -67,6 +70,28 @@ def _element_isotopes(atom_label):
             [Atoms.isotopic_abundance.get(label) for label in labels],
         )
     return entry
+
+
+def _max_heavy_ratio(atom_label):
+    """Largest ``p_heavy / p_own`` over the heavy isotopes of one element.
+
+    Parameters
+    ----------
+    atom_label : str
+        Element symbol, e.g. "C".
+
+    Returns
+    -------
+    float
+        0.0 if the element has no heavy isotope.
+    """
+    ratio = _ELEMENT_MAX_HEAVY_RATIO.get(atom_label)
+    if ratio is None:
+        own, *heavy = _element_isotopes(atom_label)[2]
+        ratio = _ELEMENT_MAX_HEAVY_RATIO[atom_label] = max(
+            (p / own for p in heavy), default=0.0
+        )
+    return ratio
 
 
 class IsotopologuePattern:
@@ -1153,6 +1178,80 @@ class MolecularFormulaCalc:
         """
         pattern = self._isotopologue_pattern(formula_dict, ms_dynamic_range)
         yield from pattern.above(formula_dict, min_abundance, current_abundance)
+
+    def _can_have_isotopologue_above(
+        self, formula_dict, min_abundance, current_abundance, ms_dynamic_range
+    ):
+        """Whether an isotopologue can be expected above ``min_abundance``.
+
+        A bound that needs no isotope pattern. False means that the pattern
+        would be computed without error and that none of its isotopologues
+        would be kept, so it need not be computed.
+
+        Parameters
+        ----------
+        formula_dict : dict
+            The molecular formula (may include the ion type label).
+        min_abundance : float
+            The minimum abundance.
+        current_abundance : float
+            The monoisotopic abundance.
+        ms_dynamic_range : float
+            The dynamic range of the spectrum.
+
+        Returns
+        -------
+        bool
+            False only if ``isotopologues()`` would yield nothing and raise
+            nothing; True if it may do either, or if an input is NaN.
+
+        Notes
+        -----
+        The largest ratio of a singly substituted isotopologue to the
+        monoisotopic one is::
+
+            x = max(n * p_heavy / p_own)
+
+        over the elements other than H (``n`` atoms each) and their heavy
+        isotopes. In the multinomial distribution of an element, replacing
+        one more atom by a heavy isotope already present ``k`` times, with
+        ``m <= n`` atoms still unsubstituted, multiplies the ratio by
+        ``m / (k + 1) * p_heavy / p_own <= x``. If ``x < 1``, no isotopologue
+        therefore has a ratio above ``x``, which the best single substitution
+        reaches: the bound is exact.
+
+        ``x < 1`` also makes the monoisotopic configuration the most probable
+        one. IsoSpecPy then always returns it, whatever the dynamic range, and
+        the "is not in list" ValueError of ``_isotopologue_pattern`` cannot
+        occur. Formulas that raise for another reason (no ion type label, a
+        count that is not a positive integer, no atoms other than H) give True.
+
+        The factor ``1 + 1e-9`` covers the rounding of IsoSpecPy's ratios
+        (relative error about 1e-13).
+        """
+        if Labels.ion_type not in formula_dict:
+            return True
+        if not (ms_dynamic_range >= 1 and current_abundance >= 0):
+            return True
+
+        x = None
+        for atom_label, count in formula_dict.items():
+            if atom_label == Labels.ion_type:
+                if count == 0:
+                    return True
+                continue
+            if not isinstance(count, Integral) or count <= 0:
+                return True
+            if atom_label != "H":
+                ratio = count * _max_heavy_ratio(atom_label)
+                if x is None or ratio > x:
+                    x = ratio
+        if x is None:
+            return True
+
+        x *= 1 + 1e-9
+        # negated, so that NaN gives True
+        return not (x < 1 and current_abundance * x <= min_abundance)
 
     def _isotopologue_pattern(self, formula_dict, ms_dynamic_range):
         """IsoSpecPy configurations of a formula and their ratios to the monoisotopic one.
