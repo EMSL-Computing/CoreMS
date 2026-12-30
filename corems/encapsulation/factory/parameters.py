@@ -1,5 +1,3 @@
-import dataclasses
-
 from corems.encapsulation.factory.processingSetting import (
     LiquidChromatographSetting,
     MolecularFormulaSearchSettings,
@@ -8,6 +6,7 @@ from corems.encapsulation.factory.processingSetting import (
     MassSpectrumSetting,
     LCMSCollectionSettings,
     SpectralSimilaritySearchSettings,
+    _copy_settings,
 )
 from corems.encapsulation.factory.processingSetting import (
     CompoundSearchSettings,
@@ -170,11 +169,11 @@ class MSParameters:
 
     def __init__(self, use_defaults=False) -> None:
         if not use_defaults:
-            self.molecular_search = dataclasses.replace(MSParameters.molecular_search)
-            self.transient = dataclasses.replace(MSParameters.transient)
-            self.mass_spectrum = dataclasses.replace(MSParameters.mass_spectrum)
-            self.ms_peak = dataclasses.replace(MSParameters.ms_peak)
-            self.data_input = dataclasses.replace(MSParameters.data_input)
+            self.molecular_search = _copy_settings(MSParameters.molecular_search)
+            self.transient = _copy_settings(MSParameters.transient)
+            self.mass_spectrum = _copy_settings(MSParameters.mass_spectrum)
+            self.ms_peak = _copy_settings(MSParameters.ms_peak)
+            self.data_input = _copy_settings(MSParameters.data_input)
             self.spectral_similarity_search = (
                 MSParameters.spectral_similarity_search.copy()
             )
@@ -189,11 +188,11 @@ class MSParameters:
     def copy(self):
         """Create a copy of the MSParameters object"""
         new_ms_parameters = MSParameters()
-        new_ms_parameters.molecular_search = dataclasses.replace(self.molecular_search)
-        new_ms_parameters.transient = dataclasses.replace(self.transient)
-        new_ms_parameters.mass_spectrum = dataclasses.replace(self.mass_spectrum)
-        new_ms_parameters.ms_peak = dataclasses.replace(self.ms_peak)
-        new_ms_parameters.data_input = dataclasses.replace(self.data_input)
+        new_ms_parameters.molecular_search = _copy_settings(self.molecular_search)
+        new_ms_parameters.transient = _copy_settings(self.transient)
+        new_ms_parameters.mass_spectrum = _copy_settings(self.mass_spectrum)
+        new_ms_parameters.ms_peak = _copy_settings(self.ms_peak)
+        new_ms_parameters.data_input = _copy_settings(self.data_input)
         new_ms_parameters.spectral_similarity_search = (
             self.spectral_similarity_search.copy()
         )
@@ -253,8 +252,8 @@ class GCMSParameters:
 
     def __init__(self, use_defaults=False) -> None:
         if not use_defaults:
-            self.molecular_search = dataclasses.replace(GCMSParameters.molecular_search)
-            self.gc_ms = dataclasses.replace(GCMSParameters.gc_ms)
+            self.molecular_search = _copy_settings(GCMSParameters.molecular_search)
+            self.gc_ms = _copy_settings(GCMSParameters.gc_ms)
         else:
             self.molecular_search = CompoundSearchSettings()
             self.gc_ms = GasChromatographSetting()
@@ -262,10 +261,8 @@ class GCMSParameters:
     def copy(self):
         """Create a copy of the GCMSParameters object"""
         new_gcms_parameters = GCMSParameters()
-        new_gcms_parameters.molecular_search = dataclasses.replace(
-            self.molecular_search
-        )
-        new_gcms_parameters.gc_ms = dataclasses.replace(self.gc_ms)
+        new_gcms_parameters.molecular_search = _copy_settings(self.molecular_search)
+        new_gcms_parameters.gc_ms = _copy_settings(self.gc_ms)
 
         return new_gcms_parameters
 
@@ -321,7 +318,7 @@ class LCMSParameters:
 
     def __init__(self, use_defaults=False) -> None:
         if not use_defaults:
-            self.lc_ms = dataclasses.replace(LCMSParameters.lc_ms)
+            self.lc_ms = _copy_settings(LCMSParameters.lc_ms)
             self.mass_spectrum = {
                 "ms1": MSParameters(use_defaults=False),
                 "ms2": MSParameters(use_defaults=False),
@@ -355,7 +352,7 @@ class LCMSParameters:
     def copy(self):
         """Create a copy of the LCMSParameters object"""
         new_lcms_parameters = LCMSParameters()
-        new_lcms_parameters.lc_ms = dataclasses.replace(self.lc_ms)
+        new_lcms_parameters.lc_ms = _copy_settings(self.lc_ms)
         for key in self.mass_spectrum:
             new_lcms_parameters.mass_spectrum[key] = self.mass_spectrum[key].copy()
 
@@ -441,7 +438,7 @@ class LCMSCollectionParameters:
 
     def __init__(self, use_defaults=False) -> None:
         if not use_defaults:
-            self.lcms_collection = dataclasses.replace(
+            self.lcms_collection = _copy_settings(
                 LCMSCollectionParameters.lcms_collection
             )
         else:
@@ -450,7 +447,7 @@ class LCMSCollectionParameters:
     def copy(self):
         """Create a copy of the LCMSCollectionParameters object"""
         new_lcms_collection_parameters = LCMSCollectionParameters()
-        new_lcms_collection_parameters.lcms_collection = dataclasses.replace(
+        new_lcms_collection_parameters.lcms_collection = _copy_settings(
             self.lcms_collection
         )
         return new_lcms_collection_parameters

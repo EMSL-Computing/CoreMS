@@ -2,10 +2,24 @@ __author__ = "Yuri E. Corilo"
 __date__ = "Jul 02, 2019"
 
 import dataclasses
+from copy import deepcopy
 import os
-from typing import List, Dict
+from typing import List, Dict, TypeVar
 
 from corems.encapsulation.constant import Atoms, Labels
+
+_SettingsT = TypeVar("_SettingsT")
+
+
+def _copy_settings(settings: _SettingsT) -> _SettingsT:
+    """Copy all init fields before replacing a settings dataclass."""
+    init_values = {
+        field.name: deepcopy(getattr(settings, field.name))
+        for field in dataclasses.fields(settings)
+        if field.init
+    }
+    return dataclasses.replace(settings, **init_values)
+
 
 # Field metadata: omit from JSON/TOML parameter export (in-memory back-compat only).
 LEGACY_PARAMETER = "legacy"
@@ -544,11 +558,7 @@ class SpectralSimilaritySearchSettings:
 
     def copy(self) -> "SpectralSimilaritySearchSettings":
         """Return a copy with mutable list/dict fields isolated."""
-        return dataclasses.replace(
-            self,
-            additional_similarities=list(self.additional_similarities),
-            similarity_thresholds=dict(self.similarity_thresholds),
-        )
+        return _copy_settings(self)
 
     def as_fe_kwargs(self) -> dict:
         """FlashEntropy library-build kwargs (historical ``fe_kwargs`` shape)."""
