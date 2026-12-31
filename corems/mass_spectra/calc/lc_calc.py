@@ -249,6 +249,8 @@ class LCCalculations:
         """Add peak metrics to the mass features.
 
         This function calculates the peak metrics for each mass feature and adds them to the mass feature objects.
+        An empty mass-feature dictionary returns without calculating metrics or filtering. That happens when
+        ``integrate_mass_features(drop_if_fail=True)`` drops every feature.
 
         Parameters
         ----------
@@ -259,12 +261,17 @@ class LCCalculations:
         induced_features : bool, optional
             Whether the mass features to be integrated were induced. Default is False.
         """
-        # Check that at least some mass features have eic data
         if induced_features:
-            mf_dict_values = self.induced_mass_features.values()
+            mf_dict = self.induced_mass_features
         else:
-            mf_dict_values = self.mass_features.values()
+            mf_dict = self.mass_features
 
+        if not mf_dict:
+            return
+
+        mf_dict_values = mf_dict.values()
+
+        # Check that at least some mass features have eic data
         if not any([mf._eic_data is not None for mf in mf_dict_values]):
             raise ValueError(
                 "No mass features have EIC data. Run integrate_mass_features first."
@@ -1280,7 +1287,7 @@ class LCCalculations:
         Raises
         ------
         ValueError
-            If no mass features are found, if an invalid attribute is specified, or if filter specification is malformed.
+            If an attribute named in the filter dictionary does not exist, or if a filter specification is malformed.
         """
         # Select the appropriate mass features dictionary
         if induced_features:
@@ -1290,10 +1297,9 @@ class LCCalculations:
             mf_dict = self.mass_features
             mf_type = "mass features"
 
+        # An empty dictionary is a finished sample, not a caller error.
         if mf_dict is None or len(mf_dict) == 0:
-            raise ValueError(
-                f"No {mf_type} found, run {'gap filling' if induced_features else 'find_mass_features()'} first"
-            )
+            return
 
         filter_dict = self.parameters.lc_ms.mass_feature_attribute_filter_dict
 
@@ -1355,14 +1361,16 @@ class LCCalculations:
                 }
                 operator = operator_map.get(operator, operator)
 
+                # A missing name is a caller error. Catching it below would
+                # delete every feature for a key that was never stored.
+                if not hasattr(mass_feature, attribute_name):
+                    raise ValueError(
+                        f"Mass feature does not have attribute '{attribute_name}'"
+                    )
+
                 # Get the attribute value from the mass feature
                 try:
-                    if hasattr(mass_feature, attribute_name):
-                        attribute_value = getattr(mass_feature, attribute_name)
-                    else:
-                        raise ValueError(
-                            f"Mass feature does not have attribute '{attribute_name}'"
-                        )
+                    attribute_value = getattr(mass_feature, attribute_name)
 
                     # Handle None values or attributes that haven't been calculated
                     if attribute_value is None:

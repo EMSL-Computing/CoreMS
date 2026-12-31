@@ -856,6 +856,14 @@ class LCMSMassFeature(ChromaPeakBase, LCMSMassFeatureCalculation):
         return self._normalized_dispersity_index
 
     @property
+    def gaussian_similarity(self):
+        """Gaussian similarity of the mass feature, between 0 and 1.
+
+        None before the score is calculated. NaN when it could not be calculated.
+        """
+        return self._gaussian_similarity
+
+    @property
     def half_height_width(self):
         """Half height width of the mass feature, average of min and max values, in minutes"""
         return np.mean(self._half_height_width)
