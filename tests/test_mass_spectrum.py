@@ -1,8 +1,10 @@
 import warnings
 from types import SimpleNamespace
 
+import pytest
 from numpy import allclose, arange, array, copy, isfinite, isnan
 
+from corems.encapsulation.constant import Labels
 from corems.encapsulation.factory.parameters import MSParameters
 from corems.mass_spectrum.calc.PeakPicking import PeakPicking
 from corems.mass_spectrum.input.coremsHDF5 import ReadCoreMSHDF_MassSpectrum
@@ -325,3 +327,23 @@ def test_peak_bounds_searchsorted_matches_scan():
     scan = _peak_bounds(queries, start, end, force_scan=True)
     assert fast == scan
     assert any(not found for found, _, _ in fast)
+
+
+@pytest.mark.parametrize("legacy_polyfit", [False, True])
+def test_apex_frequency_is_interpolated(legacy_polyfit):
+    """The apex frequency is the vertex in frequency, not the apex sample (#302)."""
+    true_apex = 300000.12
+    freq = 300000.0 + 0.35 * arange(3, -4, -1)  # decreasing, as m/z increases
+    mass = 1.5e8 / freq
+    abund = 1000.0 - 800.0 * (freq - true_apex) ** 2
+    picker = _resolving_power_picker()
+    picker.mspeaks_settings.legacy_centroid_polyfit = legacy_polyfit
+
+    picker.label = Labels.bruker_profile
+    mz_only, _, abundance_only = picker.find_apex_fit_quadratic(mass, abund, None, 3)
+    picker.label = Labels.bruker_frequency
+    mz, apex_freq, abundance = picker.find_apex_fit_quadratic(mass, abund, freq, 3)
+
+    assert abs(apex_freq - true_apex) < 1e-6
+    # the frequency fit must not leak into the m/z centroid or the abundance
+    assert (mz, abundance) == (mz_only, abundance_only)

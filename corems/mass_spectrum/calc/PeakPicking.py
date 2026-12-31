@@ -755,26 +755,25 @@ class PeakPicking:
             self.label == Labels.bruker_frequency
             or self.label == Labels.midas_frequency
         ):
-            # fit parabola to three most abundant frequency datapoints
+            # fit parabola to three most abundant frequency datapoints, relative
+            # to the apex datapoint. a, b, c of the m/z fit are used below.
+            freq_apex = freq[current_index]
             list_freq = [
-                freq[current_index - 1],
-                freq[current_index],
-                freq[current_index + 1],
+                freq[current_index - 1] - freq_apex,
+                0.0,
+                freq[current_index + 1] - freq_apex,
             ]
             if self.mspeaks_settings.legacy_centroid_polyfit:
-                z = polyfit(list_mass, list_y, 2)
-                a = z[0]
-                b = z[1]
+                a_freq, b_freq, _ = polyfit(list_freq, list_y, 2)
             else:
-                a, b, c = self.algebraic_quadratic(list_mass, list_y)
+                a_freq, b_freq, _ = self.algebraic_quadratic(list_freq, list_y)
 
-            calculated_freq = -b / (2 * a)
-
-            if calculated_freq < 1 or int(calculated_freq) != freq[current_index]:
-                freq_centr = list_freq[1]
-
-            else:
-                freq_centr = calculated_freq
+            freq_centr = freq_apex
+            if a_freq < 0:
+                shift = -b_freq / (2 * a_freq)
+                # keep the datapoint if the vertex is not between its neighbours
+                if min(list_freq) <= shift <= max(list_freq):
+                    freq_centr = freq_apex + shift
 
         else:
             freq_centr = None
