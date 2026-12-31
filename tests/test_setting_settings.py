@@ -5,11 +5,21 @@ import pytest
 
 from corems.encapsulation.output import parameter_to_json, parameter_to_dict
 from corems.encapsulation.factory.processingSetting import (
+    LCMSCollectionSettings,
     MolecularLookupDictSettings,
     MolecularFormulaSearchSettings,
     validate_used_atoms_keys,
 )
-from corems.encapsulation.factory.parameters import hush_output, reset_ms_parameters, reset_gcms_parameters, reset_lcms_parameters, LCMSParameters, MSParameters, GCMSParameters
+from corems.encapsulation.factory.parameters import (
+    GCMSParameters,
+    LCMSCollectionParameters,
+    LCMSParameters,
+    MSParameters,
+    hush_output,
+    reset_gcms_parameters,
+    reset_lcms_parameters,
+    reset_ms_parameters,
+)
 
 def test_toml():
       
@@ -170,3 +180,67 @@ def test_hush_setting():
     reset_ms_parameters()
     reset_gcms_parameters()
     reset_lcms_parameters()
+
+
+def test_ms_parameter_instances_and_copies_isolate_mutable_settings():
+    reset_ms_parameters()
+    try:
+        first = MSParameters()
+        second = MSParameters()
+        copied = first.copy()
+
+        first.molecular_search.usedAtoms["S"] = (0, 3)
+        assert "S" not in second.molecular_search.usedAtoms
+        assert "S" not in MSParameters.molecular_search.usedAtoms
+
+        copied.ms_peak.kendrick_base["O"] = 1
+        assert "O" not in first.ms_peak.kendrick_base
+        assert "O" not in MSParameters.ms_peak.kendrick_base
+    finally:
+        reset_ms_parameters()
+
+
+def test_lcms_profiles_and_copies_isolate_mutable_settings():
+    reset_lcms_parameters()
+    try:
+        first = LCMSParameters()
+        second = LCMSParameters()
+        copied = first.copy()
+
+        first.mass_spectrum["ms1"].molecular_search.usedAtoms["S"] = (0, 3)
+        assert "S" not in first.mass_spectrum["ms2"].molecular_search.usedAtoms
+        assert "S" not in second.mass_spectrum["ms1"].molecular_search.usedAtoms
+        assert "S" not in copied.mass_spectrum["ms1"].molecular_search.usedAtoms
+
+        first.lc_ms.mass_feature_attribute_filter_dict["noise_score_max"]["value"] = (
+            0.25
+        )
+        assert (
+            second.lc_ms.mass_feature_attribute_filter_dict["noise_score_max"]["value"]
+            == 0.8
+        )
+        assert (
+            copied.lc_ms.mass_feature_attribute_filter_dict["noise_score_max"]["value"]
+            == 0.8
+        )
+    finally:
+        reset_lcms_parameters()
+
+
+def test_lcms_collection_instances_and_copies_isolate_mutable_settings():
+    LCMSCollectionParameters.lcms_collection = LCMSCollectionSettings()
+    try:
+        first = LCMSCollectionParameters()
+        second = LCMSCollectionParameters()
+        copied = first.copy()
+        expected = list(second.lcms_collection.alignment_acceptance_technique)
+
+        first.lcms_collection.alignment_acceptance_technique.append("fraction_improved")
+        assert second.lcms_collection.alignment_acceptance_technique == expected
+        assert copied.lcms_collection.alignment_acceptance_technique == expected
+        assert (
+            LCMSCollectionParameters.lcms_collection.alignment_acceptance_technique
+            == expected
+        )
+    finally:
+        LCMSCollectionParameters.lcms_collection = LCMSCollectionSettings()
