@@ -256,6 +256,74 @@ def test_isotopologues_unchanged(formula, ion_type, adduct_atom, dynamic_range):
         assert described(got) == described(expected)
 
 
+@pytest.mark.parametrize(
+    "formula, ion_type, adduct_atom, element, heavy",
+    [
+        ({"C": 20, "H": 30, "O": 5}, Labels.protonated_de_ion, None, "C", "13C"),
+        # the second heavy isotope of S, not C, gives the largest ratio
+        (
+            {"C": 3, "H": 7, "N": 1, "O": 2, "S": 1},
+            Labels.protonated_de_ion,
+            None,
+            "S",
+            "34S",
+        ),
+        ({"C": 6, "H": 10, "O": 6}, Labels.adduct_ion, "Cl", "Cl", "37Cl"),
+    ],
+)
+def test_isotopologue_pattern_skipped_only_above_threshold(
+    formula, ion_type, adduct_atom, element, heavy, monkeypatch
+):
+    """Around the abundance of the most abundant isotopologue, isotopologues()
+    gives what the full pattern gives, and does not compute it above."""
+    mf = MolecularFormula(formula, -1, ion_type=ion_type, adduct_atom=adduct_atom)
+    abundance, dynamic_range = 1e5, 1000
+    abundances = Atoms.isotopic_abundance
+    count = mf.to_dict()[element]
+    highest = abundance * count * abundances[heavy] / abundances[element]
+    pattern = mf.sorted_isotopologue_pattern(mf.to_dict(), dynamic_range)
+
+    def described(isotopologues):
+        return [
+            (iso.to_dict(), iso.adduct_atom, iso.prob_ratio, iso.abundance_calc)
+            for iso in isotopologues
+        ]
+
+    below, at, above = highest * (1 - 1e-6), highest, highest * (1 + 1e-6)
+    for min_abundance in (below, at, above):
+        expected = described(
+            mf.isotopologues_from_pattern(pattern, min_abundance, abundance)
+        )
+        got = described(mf.isotopologues(min_abundance, abundance, dynamic_range))
+        assert got == expected
+        if min_abundance == below:
+            assert len(got) == 1
+
+    def fail(*args):
+        raise AssertionError("isotope pattern computed")
+
+    monkeypatch.setattr(MolecularFormula, "_isotopologue_pattern", fail)
+    assert list(mf.isotopologues(above, abundance, dynamic_range)) == []
+
+
+@pytest.mark.parametrize(
+    "formula, ion_type, dynamic_range",
+    [
+        # monoisotopic configuration not the most probable one, and not covered
+        ({"C": 1, "Br": 4}, Labels.protonated_de_ion, 1.2),
+        ({"C": 100, "H": 10}, Labels.protonated_de_ion, 1.2),
+        # no ion type label: no configuration equals the formula dict
+        ({"C": 8, "H": 12, "O": 2}, None, 1000),
+    ],
+)
+def test_isotopologue_errors_kept_above_threshold(formula, ion_type, dynamic_range):
+    """A formula whose pattern raises still raises when min_abundance is far
+    above the peak abundance, instead of being skipped."""
+    mf = MolecularFormula(formula, -1, ion_type=ion_type)
+    with pytest.raises(ValueError):
+        list(mf.isotopologues(1e9, 1.0, dynamic_range))
+
+
 class _StubPeak(list):
     """Minimal peak: a list of formulas with the attributes the scores read."""
 

@@ -651,8 +651,16 @@ class MolecularFormulaBase(MolecularFormulaCalc):
 
         Notes
         -----
-        This calculation ignores the hydrogen isotopes.
+        This calculation ignores the hydrogen isotopes. The isotope pattern is
+        not computed if no isotopologue can be above ``min_abundance``.
         """
+        if not self._can_have_isotopologue_above(
+            self._d_molecular_formula,
+            min_abundance,
+            current_mono_abundance,
+            dynamic_range,
+        ):
+            return
         # To account for differences in how the isotopologue outputs are sorted between IsoSpec versions.
         pattern = self.sorted_isotopologue_pattern(
             self._d_molecular_formula, dynamic_range
