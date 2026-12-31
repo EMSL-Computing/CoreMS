@@ -586,16 +586,12 @@ class MolecularFormulaCalc:
             spectrum with near-zero mean error).
         """
 
-        # predicted_std not set: fallback width (ppm) for the Gaussian score
-        if not self._mspeak_parent.predicted_std:
-            self._mspeak_parent.predicted_std = 1.66
+        # predicted_std not set: fallback width (ppm) for the Gaussian score,
+        # not stored on the peak
+        predicted_std = self._mspeak_parent.predicted_std or 1.66
 
         return exp(
-            -1
-            * (
-                power((self.mz_error - mean), 2)
-                / (2 * power(self._mspeak_parent.predicted_std, 2))
-            )
+            -1 * (power((self.mz_error - mean), 2) / (2 * power(predicted_std, 2)))
         )
 
     def _calc_isotopologue_confidence(self):
