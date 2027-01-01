@@ -384,6 +384,19 @@ def test_mz_calc_and_mz_error_follow_ion_type_and_mz_exp_changes():
     assert mf.mz_error == pytest.approx(1.0)
 
 
+def test_reading_mz_error_score_leaves_predicted_std_unset():
+    """The 1.66 ppm fallback is used for the score but not stored (#320)."""
+    mf = MolecularFormula(
+        {"C": 10, "H": 10, "O": 6}, -1, ion_type=Labels.protonated_de_ion
+    )
+    # one fallback sigma away from the calculated m/z
+    peak = SimpleNamespace(mz_exp=mf.mz_calc * (1 + 1.66e-6), predicted_std=None)
+    mf._mspeak_parent = peak
+
+    assert mf.mz_error_score == pytest.approx(np.exp(-0.5))
+    assert peak.predicted_std is None
+
+
 def test_zero_isotopologue_similarity_of_monoisotopic_formula_is_cached(
     monkeypatch,
 ):
