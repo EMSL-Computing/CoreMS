@@ -347,3 +347,26 @@ def test_apex_frequency_is_interpolated(legacy_polyfit):
     assert abs(apex_freq - true_apex) < 1e-6
     # the frequency fit must not leak into the m/z centroid or the abundance
     assert (mz, abundance) == (mz_only, abundance_only)
+
+
+@pytest.mark.parametrize("legacy_polyfit", [False, True])
+@pytest.mark.parametrize("offset", [-0.3, 0.3])
+def test_mz_centroid_is_kept_across_a_whole_number(offset, legacy_polyfit):
+    """The centroid is kept when it and the apex datapoint are on either side
+    of a whole-number m/z (#330)."""
+    spacing = 0.006
+    true_mz = 2341.0 - offset * spacing / 2
+    # the apex datapoint is ``offset`` datapoints away, across 2341.0
+    mass = true_mz + spacing * (arange(-3, 4) + offset)
+    abund = 1000.0 - 100.0 * ((mass - true_mz) / spacing) ** 2
+    picker = _resolving_power_picker()
+    picker.mspeaks_settings.legacy_centroid_polyfit = legacy_polyfit
+    picker.label = Labels.bruker_profile
+
+    mz, _, abundance = picker.find_apex_fit_quadratic(mass, abund, None, 3)
+
+    assert int(mass[3]) != int(true_mz)
+    assert abs(mz - true_mz) < 1e-3 * spacing
+    # the default fit also gives the height at the centroid
+    expected = abund[3] if legacy_polyfit else 1000.0
+    assert abundance == pytest.approx(expected, rel=1e-9)
