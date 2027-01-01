@@ -689,6 +689,47 @@ class PeakPicking:
         )
         return a, b, c
 
+    def _fit_apex(self, list_x, list_y):
+        """
+        Find the vertex of the parabola through the three points of an apex.
+
+        Parameters
+        ----------
+        list_x : list of float
+            m/z or frequency of the three datapoints, apex in the middle.
+        list_y : list of float
+            Abundance of the three datapoints.
+
+        Returns
+        -------
+        float
+            Position of the vertex, or of the apex datapoint if the parabola
+            does not open downwards or its vertex is not between the outer
+            datapoints.
+        float
+            Abundance at that position.
+
+        Notes
+        -----
+        The fit uses positions relative to the apex datapoint. The datapoint
+        spacing is tiny compared with the position itself, so a fit on absolute
+        positions loses precision.
+        """
+        x_apex = list_x[1]
+        offsets = [x - x_apex for x in list_x]
+
+        if self.mspeaks_settings.legacy_centroid_polyfit:
+            a, b, c = polyfit(offsets, list_y, 2)
+        else:
+            a, b, c = self.algebraic_quadratic(offsets, list_y)
+
+        if a < 0:
+            shift = -b / (2 * a)
+            if min(offsets) < shift < max(offsets):
+                return x_apex + shift, a * shift**2 + b * shift + c
+
+        return x_apex, list_y[1]
+
     def find_apex_fit_quadratic(self, mass, abund, freq, current_index):
         """
         Find the apex of a peak.
@@ -736,20 +777,7 @@ class PeakPicking:
             abund[current_index + 1],
         ]
 
-        if self.mspeaks_settings.legacy_centroid_polyfit:
-            z = polyfit(list_mass, list_y, 2)
-            a = z[0]
-            b = z[1]
-        else:
-            a, b, c = self.algebraic_quadratic(list_mass, list_y)
-
-        calculated = -b / (2 * a)
-
-        if calculated < 1 or int(calculated) != int(list_mass[1]):
-            mz_exp_centroid = list_mass[1]
-
-        else:
-            mz_exp_centroid = calculated
+        mz_exp_centroid, abundance_centroid = self._fit_apex(list_mass, list_y)
 
         if (
             self.label == Labels.bruker_frequency
@@ -761,28 +789,13 @@ class PeakPicking:
                 freq[current_index],
                 freq[current_index + 1],
             ]
-            if self.mspeaks_settings.legacy_centroid_polyfit:
-                z = polyfit(list_mass, list_y, 2)
-                a = z[0]
-                b = z[1]
-            else:
-                a, b, c = self.algebraic_quadratic(list_mass, list_y)
-
-            calculated_freq = -b / (2 * a)
-
-            if calculated_freq < 1 or int(calculated_freq) != freq[current_index]:
-                freq_centr = list_freq[1]
-
-            else:
-                freq_centr = calculated_freq
+            freq_centr, _ = self._fit_apex(list_freq, list_y)
 
         else:
             freq_centr = None
 
         if self.mspeaks_settings.legacy_centroid_polyfit:
             abundance_centroid = abund[current_index]
-        else:
-            abundance_centroid = a * mz_exp_centroid**2 + b * mz_exp_centroid + c
 
         return mz_exp_centroid, freq_centr, abundance_centroid
 
